@@ -1,0 +1,2 @@
+# Mọi file chữ dùng xuống dòng kiểu LF, để chạy được trong Docker (Linux)
+* text=auto eol=lf

@@ -1,0 +1,18 @@
+# File hướng dẫn test riêng, không đưa lên GitHub
+HUONG-DAN-TEST.md
+
+# File bí mật (trừ file mẫu .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.dump
+
+# Thư viện và file sinh ra khi build
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store

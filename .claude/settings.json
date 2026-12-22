@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Edit(./**/.env)",
+      "Edit(./**/.env.local)",
+      "Bash(cat backend/.env*)",
+      "Bash(cat frontend/.env*)",
+      "Bash(cat .env*)"
+    ]
+  }
+}
