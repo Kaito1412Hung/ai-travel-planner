@@ -7,4 +7,4 @@ import { setupApp } from './setup-app.js';
 const app = await NestFactory.create(AppModule);
 setupApp(app);
 await app.listen(env.PORT);
-new Logger('Main').log(`Backend chạy ở http://localhost:${env.PORT}/api/health`);
+new Logger('Main').log(`Backend chạy ở http://localhost:${env.PORT}/api/docs`);

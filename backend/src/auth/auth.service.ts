@@ -1,0 +1,62 @@
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import bcrypt from 'bcryptjs';
+import type { User, UserWithSecrets } from '../users/user.types.js';
+import { UsersService } from '../users/users.service.js';
+import type { LoginDto, RegisterDto } from './auth.schema.js';
+
+const BCRYPT_ROUNDS = 10;
+/** Mật khẩu băm giả, để email không tồn tại cũng mất thời gian như email có thật (không đoán được ai có tài khoản) */
+const FAKE_HASH = bcrypt.hashSync('mat-khau-gia', BCRYPT_ROUNDS);
+
+/** Nội dung ghi trong vé đăng nhập: v là token_version, dùng để huỷ vé cũ */
+interface TokenPayload {
+  sub: number;
+  v: number;
+}
+
+function toPublic({ id, name, email, avatarUrl, role, createdAt }: UserWithSecrets): User {
+  return { id, name, email, avatarUrl, role, createdAt };
+}
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly users: UsersService,
+    private readonly jwt: JwtService,
+  ) {}
+
+  async register(data: RegisterDto) {
+    const passwordHash = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
+    const user = await this.users.create({ name: data.name, email: data.email, passwordHash });
+    if (!user) {
+      throw new ConflictException({ message: 'Email này đã được đăng ký', errors: { email: 'Email đã được đăng ký' } });
+    }
+    return this.openSession(user);
+  }
+
+  async login(data: LoginDto) {
+    const user = await this.users.findByEmail(data.email);
+    const matched = await bcrypt.compare(data.password, user?.passwordHash ?? FAKE_HASH);
+    // Sai email hay sai mật khẩu đều báo giống nhau, không cho biết email nào có thật
+    if (!user?.passwordHash || !matched) throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
+    return this.openSession(user);
+  }
+
+  /** Đọc vé → trả người dùng, hoặc null nếu vé giả / hết hạn / đã bị huỷ */
+  async verifyToken(token: string): Promise<User | null> {
+    let payload: TokenPayload;
+    try {
+      payload = await this.jwt.verifyAsync<TokenPayload>(token);
+    } catch {
+      return null;
+    }
+    const user = await this.users.findById(payload.sub);
+    return user && user.tokenVersion === payload.v ? toPublic(user) : null;
+  }
+
+  private async openSession(user: UserWithSecrets) {
+    const payload: TokenPayload = { sub: user.id, v: user.tokenVersion };
+    return { user: toPublic(user), token: await this.jwt.signAsync(payload) };
+  }
+}

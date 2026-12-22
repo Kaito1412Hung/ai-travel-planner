@@ -33,6 +33,8 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 - Database: `docker compose up -d` để bật, `npm run db:migrate --prefix backend` để tạo / nâng cấp bảng. Đổi bảng → thêm file mới trong `backend/src/database/migrations/` (`002_...sql`), **không sửa file đã chạy**. `docker compose down -v` xoá sạch dữ liệu → không tự chạy.
 - Trên máy không cần `.env` (có sẵn giá trị mặc định trong `env.ts`). Web thật bắt buộc có `DATABASE_URL`.
 - `npm test` dùng database riêng `travel_planner_test`, tự xoá và tạo lại mỗi lần chạy, không đụng dữ liệu đang dùng. Cần Docker đang bật.
+- Tài liệu + bấm thử API: `/api/docs` (Swagger). Dữ liệu gửi lên kiểm tra bằng `new ZodPipe(schema)`, tài liệu lấy từ chính schema đó bằng `@ZodBody(schema, ví dụ)`.
+- Đăng nhập: JWT trong cookie httpOnly `travel_token` (khác tên `token` của Hưng Café vì cookie localhost dùng chung mọi cổng). API cần đăng nhập: `@UseGuards(AuthGuard)` + `@CurrentUser()`. `token_version` tăng 1 = mọi vé cũ hết dùng được.
 - `setup-app.ts` là cấu hình chung cho `main.ts` và test → thêm pipe, cookie, tiền tố... ở đó.
 
 ## Quy ước code
@@ -42,9 +44,9 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 ## Lộ trình
 
-1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 2/8)
+1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 2/8, bước 3 xong 3a)
 2. Địa điểm, tìm kiếm, yêu thích, đánh giá · 3. Lịch trình làm tay, bản đồ, kéo thả · 4. AI tạo và sửa lịch trình (so giá các bên AI cho chủ project chọn trước) · 5. Chat AI, thời tiết · 6. Nhóm, realtime, bình chọn, thông báo · 7. Chia tiền · 8. Admin, thống kê · 9. Hoàn thiện, quên mật khẩu, PDF, CI đẩy image lên Docker Hub
 
-Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
+Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập (3a ✅), phân quyền + đăng xuất mọi thiết bị + chặn dò mật khẩu (3b) ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).
