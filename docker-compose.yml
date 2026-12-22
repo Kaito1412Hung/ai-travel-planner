@@ -1,0 +1,25 @@
+# Bật:  docker compose up -d      Tắt:  docker compose down      (thêm -v là XOÁ LUÔN dữ liệu)
+name: ai-travel-planner
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: travel_dev # chỉ dùng trên máy mình, web thật dùng mật khẩu khác
+      POSTGRES_DB: travel_planner
+    ports:
+      # máy mình : trong hộp. 127.0.0.1 = chỉ máy này vào được, máy khác cùng wifi thì không
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Dữ liệu nằm ở ổ riêng, xoá hộp thì dữ liệu vẫn còn
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel -d travel_planner"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

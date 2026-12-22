@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 type Status = "checking" | "ok" | "error";
 
 const LABELS: Record<Status, string> = {
-  checking: "Đang kiểm tra backend…",
-  ok: "Backend đang chạy",
-  error: "Chưa nối được với backend",
+  checking: "Đang kiểm tra…",
+  ok: "Backend và database đang chạy",
+  error: "Chưa nối được với backend hoặc database",
 };
 
 const COLORS: Record<Status, string> = {

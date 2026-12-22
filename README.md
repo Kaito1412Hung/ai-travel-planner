@@ -2,7 +2,7 @@
 
 Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 
-> Đang xây dựng. Hiện có: khung NestJS + Next.js, frontend gọi được backend.
+> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, bảng tài khoản.
 
 ## Công nghệ
 
@@ -10,15 +10,20 @@ Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 | --- | --- |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Backend | NestJS 12, TypeScript, zod |
+| Database | PostgreSQL 18 chạy bằng Docker, SQL thuần (`pg`) |
 
 ## Chạy trên máy
 
-Cần Node.js 22 trở lên. Mở 2 cửa sổ dòng lệnh:
+Cần Node.js 22 trở lên và Docker.
 
 ```bash
+docker compose up -d             # bật PostgreSQL ở cổng 5433
 npm install --prefix backend
+npm run db:migrate --prefix backend   # tạo bảng (chạy lại nhiều lần vẫn an toàn)
 npm run dev --prefix backend     # http://localhost:4001/api/health
 ```
+
+Mở thêm một cửa sổ dòng lệnh khác:
 
 ```bash
 npm install --prefix frontend

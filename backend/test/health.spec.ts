@@ -1,25 +1,30 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { setupApp } from '../src/setup-app.js';
+import { DatabaseService } from '../src/database/database.service.js';
+import { createApp } from './create-app.js';
 
 describe('GET /api/health', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    setupApp(app);
-    await app.init();
+    app = await createApp();
+  });
+  afterAll(() => app.close());
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  afterAll(() => app.close());
-
-  test('server sống → 200', async () => {
+  test('server và database sống → 200', async () => {
     const res = await request(app.getHttpServer()).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('ok');
+    expect(res.body).toEqual({ status: 'ok', database: 'connected' });
+  });
+
+  test('mất database → 503 kèm thông báo tiếng Việt', async () => {
+    vi.spyOn(app.get(DatabaseService), 'isConnected').mockResolvedValue(false);
+    const res = await request(app.getHttpServer()).get('/api/health');
+    expect(res.status).toBe(503);
+    expect(res.body.message).toBe('Không kết nối được database');
   });
 
   test('đường dẫn không có → 404', async () => {

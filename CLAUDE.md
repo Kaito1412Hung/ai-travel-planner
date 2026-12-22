@@ -6,7 +6,8 @@ Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docke
 ## Quy tắc làm việc (bắt buộc)
 
 - **Luôn trả lời bằng tiếng Việt**, kể cả phần tóm tắt cuối và nút bấm.
-- **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì commit và push bước đó**, rồi dừng cho chủ project xem.
+- **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì commit trên máy**, rồi dừng cho chủ project xem.
+- **Claude KHÔNG tự `git push`.** Chủ project muốn tự tay push: chỉ đưa lệnh ngắn gọn, nói rõ gõ ở đâu và thấy gì là đúng.
 - Chức năng mới: giải thích + ví dụ → chờ duyệt → làm → test cả chức năng cũ → tài liệu. "Chỉ hỏi thôi" = không đụng file. Giao diện mới → vẽ bản xem trước.
 - Test trước khi commit: `npm run typecheck`, `lint`, `build` ở cả 2 bên, `npm test` ở backend. Push xong xem CI (khi đã có).
 - Test xong thì xoá dữ liệu test mình tạo ra. Xoá dữ liệu của chủ project → liệt kê trước, chờ xác nhận.
@@ -19,7 +20,7 @@ Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docke
 | --- | --- | --- |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4 | 3001 |
 | Backend | NestJS 12 (chạy trên Express), zod, Vitest | 4001 |
-| Database | PostgreSQL trong Docker, SQL thuần bằng `pg` (bước 2) | 5433 |
+| Database | PostgreSQL 18 trong Docker (`docker-compose.yml`), SQL thuần bằng `pg` | 5433 |
 
 Cổng chọn khác Hưng Café (3000 / 4000 / 5432) để chạy cùng lúc được. Trình duyệt chỉ gọi `/api/*` của frontend, Next.js chuyển tiếp sang backend (`next.config.ts`).
 
@@ -29,6 +30,9 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 - Backend là **ES module**: import file trong project phải có đuôi `.js` (VD `./health.module.js`) dù file thật là `.ts`.
 - Thêm thư viện backend: dùng `npx npm@11 install <tên>` (npm 10 trên máy bị lỗi `edgesOut`). `npm ci` / `npm install` theo file khoá thì npm 10 chạy bình thường.
+- Database: `docker compose up -d` để bật, `npm run db:migrate --prefix backend` để tạo / nâng cấp bảng. Đổi bảng → thêm file mới trong `backend/src/database/migrations/` (`002_...sql`), **không sửa file đã chạy**. `docker compose down -v` xoá sạch dữ liệu → không tự chạy.
+- Trên máy không cần `.env` (có sẵn giá trị mặc định trong `env.ts`). Web thật bắt buộc có `DATABASE_URL`.
+- `npm test` dùng database riêng `travel_planner_test`, tự xoá và tạo lại mỗi lần chạy, không đụng dữ liệu đang dùng. Cần Docker đang bật.
 - `setup-app.ts` là cấu hình chung cho `main.ts` và test → thêm pipe, cookie, tiền tố... ở đó.
 
 ## Quy ước code
@@ -38,9 +42,9 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 ## Lộ trình
 
-1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 1/8)
+1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 2/8)
 2. Địa điểm, tìm kiếm, yêu thích, đánh giá · 3. Lịch trình làm tay, bản đồ, kéo thả · 4. AI tạo và sửa lịch trình (so giá các bên AI cho chủ project chọn trước) · 5. Chat AI, thời tiết · 6. Nhóm, realtime, bình chọn, thông báo · 7. Chia tiền · 8. Admin, thống kê · 9. Hoàn thiện, quên mật khẩu, PDF, CI đẩy image lên Docker Hub
 
-Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ③ đăng ký, đăng nhập, phân quyền ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
+Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).
