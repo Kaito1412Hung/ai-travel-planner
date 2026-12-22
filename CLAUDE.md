@@ -1,10 +1,11 @@
 # Đi Đâu Đây (AI Travel Planner) — sổ tay cho Claude
 
-Web lên lịch trình du lịch Việt Nam cho nhóm bạn bằng AI. Project thứ 2 cho CV thực tập fullstack của chủ project (project đầu: Hưng Café, `D:\CoffeeWeb`).
-Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docker → giải thích từng bước, dễ hiểu, so sánh với Express của Hưng Café khi hợp.
+Web lên lịch trình du lịch Việt Nam cho nhóm bạn bằng AI. Project cho CV thực tập fullstack của chủ project.
+Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docker → giải thích từng bước, dễ hiểu.
 
 ## Quy tắc làm việc (bắt buộc)
 
+- **Project này độc lập hoàn toàn.** Không dùng chung code, database, tài khoản, cấu hình với project khác trên máy, không nhắc tên project khác trong code, tài liệu, commit.
 - **Luôn trả lời bằng tiếng Việt**, kể cả phần tóm tắt cuối và nút bấm.
 - **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì commit trên máy**, rồi dừng cho chủ project xem.
 - **Claude KHÔNG tự `git push`.** Chủ project muốn tự tay push: chỉ đưa lệnh ngắn gọn, nói rõ gõ ở đâu và thấy gì là đúng.
@@ -22,7 +23,7 @@ Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docke
 | Backend | NestJS 12 (chạy trên Express), zod, Vitest | 4001 |
 | Database | PostgreSQL 18 trong Docker (`docker-compose.yml`), SQL thuần bằng `pg` | 5433 |
 
-Cổng chọn khác Hưng Café (3000 / 4000 / 5432) để chạy cùng lúc được. Trình duyệt chỉ gọi `/api/*` của frontend, Next.js chuyển tiếp sang backend (`next.config.ts`).
+Không dùng cổng mặc định (3000 / 4000 / 5432) để khỏi đụng chương trình khác trên máy. Trình duyệt chỉ gọi `/api/*` của frontend, Next.js chuyển tiếp sang backend (`next.config.ts`).
 
 Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → Claude chạy bằng `preview_start`.
 
@@ -34,7 +35,7 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 - Trên máy không cần `.env` (có sẵn giá trị mặc định trong `env.ts`). Web thật bắt buộc có `DATABASE_URL`.
 - `npm test` dùng database riêng `travel_planner_test`, tự xoá và tạo lại mỗi lần chạy, không đụng dữ liệu đang dùng. Cần Docker đang bật.
 - Tài liệu + bấm thử API: `/api/docs` (Swagger). Dữ liệu gửi lên kiểm tra bằng `new ZodPipe(schema)`, tài liệu lấy từ chính schema đó bằng `@ZodBody(schema, ví dụ)`.
-- Đăng nhập: JWT trong cookie httpOnly `travel_token` (khác tên `token` của Hưng Café vì cookie localhost dùng chung mọi cổng). API cần đăng nhập: `@UseGuards(AuthGuard)` + `@CurrentUser()`. `token_version` tăng 1 = mọi vé cũ hết dùng được.
+- Đăng nhập: JWT trong cookie httpOnly `travel_token` (đặt tên riêng vì cookie localhost dùng chung mọi cổng). API cần đăng nhập: `@UseGuards(AuthGuard)` + `@CurrentUser()`. `token_version` tăng 1 = mọi vé cũ hết dùng được.
 - `setup-app.ts` là cấu hình chung cho `main.ts` và test → thêm pipe, cookie, tiền tố... ở đó.
 
 ## Quy ước code

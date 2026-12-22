@@ -1,7 +1,7 @@
 import type { CookieOptions } from 'express';
 import { isProduction } from '../config/env.js';
 
-/** Đặt tên khác Hưng Café (token): cookie trên localhost dùng chung cho mọi cổng, trùng tên là đè nhau */
+/** Đặt tên riêng cho web này: cookie trên localhost dùng chung cho mọi cổng, trùng tên là đè nhau */
 export const AUTH_COOKIE = 'travel_token';
 export const SESSION_DAYS = 7;
 
