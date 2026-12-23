@@ -2,7 +2,7 @@
 
 Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 
-> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, API đăng ký / đăng nhập / đăng xuất.
+> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, API đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
 
 ## Công nghệ
 
@@ -28,6 +28,12 @@ Mở thêm một cửa sổ dòng lệnh khác:
 ```bash
 npm install --prefix frontend
 npm run dev --prefix frontend    # http://localhost:3001
+```
+
+Tạo admin đầu tiên (đăng ký tài khoản trước):
+
+```bash
+npm run make-admin --prefix backend -- email@cua-ban.com
 ```
 
 ## Kiểm tra code

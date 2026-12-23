@@ -12,6 +12,8 @@
     "start": "node dist/main.js",
     "db:migrate": "tsx src/database/run-migrate.ts",
     "db:migrate:prod": "node dist/database/run-migrate.js",
+    "make-admin": "tsx src/database/run-make-admin.ts",
+    "make-admin:prod": "node dist/database/run-make-admin.js",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware src/ test/",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

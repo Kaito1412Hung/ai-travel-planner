@@ -6,6 +6,8 @@ import { AuthController } from './auth.controller.js';
 import { SESSION_DAYS } from './auth.cookie.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { LoginLimiter } from './login-limiter.js';
+import { RoleGuard } from './require-role.decorator.js';
 
 @Module({
   imports: [
@@ -17,7 +19,7 @@ import { AuthService } from './auth.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard],
-  exports: [AuthService, AuthGuard], // để module khác dùng @UseGuards(AuthGuard)
+  providers: [AuthService, AuthGuard, RoleGuard, LoginLimiter],
+  exports: [AuthService, AuthGuard, RoleGuard], // để module khác dùng @UseGuards(AuthGuard), @RequireRole()
 })
 export class AuthModule {}

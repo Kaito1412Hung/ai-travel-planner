@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Ip, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ZodBody } from '../common/api-body.js';
@@ -37,8 +37,13 @@ export class AuthController {
   @ZodBody(loginSchema, { email: 'a@example.com', password: 'matkhau123' })
   @ApiResponse({ status: 200, description: 'Đúng, vé nằm trong cookie' })
   @ApiResponse({ status: 401, description: 'Email hoặc mật khẩu không đúng' })
-  async login(@Body(new ZodPipe(loginSchema)) body: LoginDto, @Res({ passthrough: true }) res: Response) {
-    const { user, token } = await this.auth.login(body);
+  @ApiResponse({ status: 429, description: 'Sai quá 5 lần trong 15 phút' })
+  async login(
+    @Body(new ZodPipe(loginSchema)) body: LoginDto,
+    @Ip() ip: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { user, token } = await this.auth.login(body, ip);
     res.cookie(AUTH_COOKIE, token, setCookieOptions);
     return { user };
   }
@@ -49,6 +54,18 @@ export class AuthController {
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(AUTH_COOKIE, clearCookieOptions);
     return { message: 'Đã đăng xuất' };
+  }
+
+  @Post('logout-all')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Đăng xuất mọi thiết bị' })
+  @ApiResponse({ status: 401, description: 'Chưa đăng nhập' })
+  async logoutAll(@CurrentUser() user: User, @Res({ passthrough: true }) res: Response) {
+    await this.auth.logoutAll(user.id);
+    res.clearCookie(AUTH_COOKIE, clearCookieOptions);
+    return { message: 'Đã đăng xuất mọi thiết bị' };
   }
 
   @Get('me')

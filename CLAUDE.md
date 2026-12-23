@@ -7,8 +7,8 @@ Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docke
 
 - **Project này độc lập hoàn toàn.** Không dùng chung code, database, tài khoản, cấu hình với project khác trên máy, không nhắc tên project khác trong code, tài liệu, commit.
 - **Luôn trả lời bằng tiếng Việt**, kể cả phần tóm tắt cuối và nút bấm.
-- **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì commit trên máy**, rồi dừng cho chủ project xem.
-- **Claude KHÔNG tự `git push`.** Chủ project muốn tự tay push: chỉ đưa lệnh ngắn gọn, nói rõ gõ ở đâu và thấy gì là đúng.
+- **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì dừng** cho chủ project xem.
+- **Claude KHÔNG tự `git commit` và `git push`.** Chủ project tự gõ: đưa 3 lệnh ngắn gọn (viết sẵn nội dung commit), nói rõ gõ ở đâu và thấy gì là đúng.
 - Chức năng mới: giải thích + ví dụ → chờ duyệt → làm → test cả chức năng cũ → tài liệu. "Chỉ hỏi thôi" = không đụng file. Giao diện mới → vẽ bản xem trước.
 - Test trước khi commit: `npm run typecheck`, `lint`, `build` ở cả 2 bên, `npm test` ở backend. Push xong xem CI (khi đã có).
 - Test xong thì xoá dữ liệu test mình tạo ra. Xoá dữ liệu của chủ project → liệt kê trước, chờ xác nhận.
@@ -36,6 +36,9 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 - `npm test` dùng database riêng `travel_planner_test`, tự xoá và tạo lại mỗi lần chạy, không đụng dữ liệu đang dùng. Cần Docker đang bật.
 - Tài liệu + bấm thử API: `/api/docs` (Swagger). Dữ liệu gửi lên kiểm tra bằng `new ZodPipe(schema)`, tài liệu lấy từ chính schema đó bằng `@ZodBody(schema, ví dụ)`.
 - Đăng nhập: JWT trong cookie httpOnly `travel_token` (đặt tên riêng vì cookie localhost dùng chung mọi cổng). API cần đăng nhập: `@UseGuards(AuthGuard)` + `@CurrentUser()`. `token_version` tăng 1 = mọi vé cũ hết dùng được.
+- API chỉ cho admin: `@RequireRole('admin')` (đã gồm AuthGuard), dán lên hàm hoặc cả controller. Tạo admin: `npm run make-admin --prefix backend -- email` (tài khoản đăng ký trước).
+- Chặn dò mật khẩu: `login-limiter.ts`, sai quá 5 lần (máy + email), 30 lần (máy), 20 lần (email) trong 15 phút → 429.
+- **Bước 8 phải làm:** backend đang thấy mọi khách chung 1 IP (IP của Next.js) vì Next.js chuyển nguyên `X-Forwarded-For` do khách tự khai nên không tin được. Khi đưa lên mạng phải cấu hình `trust proxy` đúng nhà cung cấp, không thì 30 lần sai của cả web gộp lại là mọi người bị chặn.
 - `setup-app.ts` là cấu hình chung cho `main.ts` và test → thêm pipe, cookie, tiền tố... ở đó.
 
 ## Quy ước code
@@ -45,9 +48,9 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 ## Lộ trình
 
-1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 2/8, bước 3 xong 3a)
+1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 3/8)
 2. Địa điểm, tìm kiếm, yêu thích, đánh giá · 3. Lịch trình làm tay, bản đồ, kéo thả · 4. AI tạo và sửa lịch trình (so giá các bên AI cho chủ project chọn trước) · 5. Chat AI, thời tiết · 6. Nhóm, realtime, bình chọn, thông báo · 7. Chia tiền · 8. Admin, thống kê · 9. Hoàn thiện, quên mật khẩu, PDF, CI đẩy image lên Docker Hub
 
-Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập (3a ✅), phân quyền + đăng xuất mọi thiết bị + chặn dò mật khẩu (3b) ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
+Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).
