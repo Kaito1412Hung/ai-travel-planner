@@ -5,6 +5,10 @@
   --color-brand: #0f766e;
   --color-brand-hover: #0b5f58;
   --color-brand-soft: #eaf5f3;
+  --color-field: #f5f8f8;
+  --color-accent: #d8490f;
+  --color-accent-hover: #b93c0a;
+  --color-heart: #e0383e;
   --color-ink: #0d2b2d;
   --color-body: #4d5e5f;
   --color-line: #d5dfde;
@@ -33,6 +37,11 @@
 /* Nút chính, dùng chung cho <button> và <Link> */
 @utility btn-primary {
   @apply inline-flex cursor-pointer items-center justify-center rounded-xl bg-brand px-5.5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70;
+}
+
+/* Nút cam: việc chính nhất trên trang (Tìm kiếm, Lên lịch), mỗi khung chỉ một nút */
+@utility btn-accent {
+  @apply btn-primary bg-accent hover:bg-accent-hover;
 }
 
 /* Khung nội dung: canh giữa, chừa lề hai bên */

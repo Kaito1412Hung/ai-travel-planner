@@ -25,7 +25,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={pending}
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 font-medium hover:bg-brand-soft hover:text-ink disabled:cursor-wait disabled:opacity-70"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-brand-soft group-data-clear/header:hover:bg-white/15 disabled:cursor-wait disabled:opacity-70"
     >
       <LogOut size={18} aria-hidden />
       Đăng xuất

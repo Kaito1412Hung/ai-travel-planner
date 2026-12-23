@@ -13,7 +13,7 @@ const STOPS = [
 /** Khoe trước một ngày đi chơi trông như thế nào. startHref: nút bấm dẫn đi đâu */
 export function SampleTrip({ startHref }: { startHref: string }) {
   return (
-    <section className="mt-16 grid items-center gap-9 rounded-3xl bg-brand-soft p-6 md:mt-24 md:grid-cols-[1fr_1.3fr] md:gap-16 md:p-14">
+    <section className="mt-15 grid items-center gap-9 rounded-3xl bg-brand-soft p-6 md:grid-cols-[1fr_1.3fr] md:gap-16 md:p-14">
       <div>
         <h2 className="text-3xl leading-tight md:text-[2.1rem]">
           Mở ra là có lịch, khỏi bàn tới bàn lui

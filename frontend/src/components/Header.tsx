@@ -1,42 +1,56 @@
 import Link from "next/link";
+import { CITIES, REGIONS } from "@/lib/places";
 import { getCurrentUser } from "@/lib/session";
 import { Avatar } from "./Avatar";
+import { DestinationMenu } from "./DestinationMenu";
+import { HeaderBar } from "./HeaderBar";
 import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
+import { NavLink } from "./NavLink";
 
-/** Thanh menu. Chưa đăng nhập → 2 nút, đã đăng nhập → tên và nút đăng xuất */
-export async function Header() {
+const MENU = REGIONS.map((name) => ({
+  name,
+  cities: CITIES.filter((city) => city.region === name).map((city) => ({
+    slug: city.slug,
+    name: city.name,
+  })),
+}));
+
+/** Thanh menu. overlay: đặt trong suốt trên ảnh lớn đầu trang */
+export async function Header({ overlay = false }: { overlay?: boolean }) {
   const user = await getCurrentUser();
   return (
-    <header className="container-page flex h-19 items-center justify-between gap-3">
-      <Logo />
-      {user ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <Avatar name={user.name} />
-          <span className="hidden max-w-48 truncate font-medium text-ink sm:block">
-            {user.name}
-          </span>
-          <LogoutButton />
-        </div>
-      ) : (
+    <HeaderBar overlay={overlay}>
+      <div className="container-page flex h-19 items-center gap-3 md:gap-6">
+        <Logo />
         <nav
-          className="flex items-center gap-1 sm:gap-3"
-          aria-label="Tài khoản"
+          className="mr-auto hidden items-center gap-1 md:flex"
+          aria-label="Menu chính"
         >
-          <Link
-            href="/dang-nhap"
-            className="rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-brand-soft hover:text-ink"
-          >
-            Đăng nhập
-          </Link>
-          <Link
-            href="/dang-ky"
-            className="btn-primary whitespace-nowrap max-[350px]:hidden"
-          >
-            Đăng ký
-          </Link>
+          <NavLink href="/kham-pha">Khám phá</NavLink>
+          <DestinationMenu regions={MENU} />
+          <NavLink href="/#len-lich">Lên lịch trình</NavLink>
         </nav>
-      )}
-    </header>
+        {user ? (
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <Avatar name={user.name} />
+            <span className="hidden max-w-48 truncate font-medium sm:block">
+              {user.name}
+            </span>
+            <LogoutButton />
+          </div>
+        ) : (
+          <nav
+            className="ml-auto flex items-center gap-2"
+            aria-label="Tài khoản"
+          >
+            <NavLink href="/dang-nhap">Đăng nhập</NavLink>
+            <Link href="/dang-ky" className="btn-primary whitespace-nowrap">
+              Đăng ký
+            </Link>
+          </nav>
+        )}
+      </div>
+    </HeaderBar>
   );
 }

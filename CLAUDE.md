@@ -47,12 +47,16 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 - Từ bước 5: mỗi chức năng làm **cả backend lẫn giao diện cùng lúc**, xong là bấm thử được trên web.
 - Giao diện màu "Biển" (đã duyệt): màu khai báo ở `frontend/src/app/globals.css` (`brand`, `ink`, `line`, `danger`...), không ghi mã màu lẻ trong trang. Nút chính `btn-primary`, khung nội dung `container-page`, icon dùng `lucide-react`.
-- Kiểu giao diện đã duyệt: "Thoáng": nền trắng, ảnh chụp thật bo góc, **chữ nằm ngoài ảnh**, tiêu đề Montserrat đậm vừa (chủ project chê chữ quá to và đậm), chữ thường Be Vietnam Pro. Ảnh lấy từ Unsplash (giấy phép miễn phí, đúng địa danh), để ở `frontend/src/images/`, ghi tên người chụp trong `Footer.tsx`. Hỏi trước khi tải ảnh mới.
+- Kiểu giao diện đã duyệt (2026-12-23, thay kiểu "Thoáng" cũ): **kiểu Traveloka / Klook**. Ảnh lớn tràn ngang đầu trang (`PhotoHero`), chữ trắng và khung tìm trắng nằm trên ảnh, menu trong suốt rồi thành trắng khi cuộn (`<Header overlay />`). Mỗi mục một dáng khác nhau (ô dọc, thẻ, ảnh to nhỏ), lướt ngang bằng `Carousel`. Nút cam `btn-accent` chỉ cho việc chính nhất. Tiêu đề Montserrat đậm vừa (chủ project chê chữ quá to và đậm), chữ thường Be Vietnam Pro. Thiết kế trang mới: vào xem web nổi tiếng trước rồi mới vẽ.
+- Ảnh lấy từ Unsplash (giấy phép miễn phí, đúng địa danh). Ảnh trong `frontend/src/images/` thì ghi tên người chụp trong trang Giới thiệu (`app/gioi-thieu/page.tsx`). Hỏi trước khi tải ảnh mới.
 - **Chưa cần làm / test cho điện thoại**, chỉ lo màn hình máy tính cho tới khi chủ project nói.
 - Trang cần biết ai đang đăng nhập: gọi `getCurrentUser()` (`lib/session.ts`) trong Server Component. Form gửi bằng `apiPost()` (`lib/api.ts`), lỗi từng ô lấy từ backend. Đăng nhập / đăng xuất xong phải `router.refresh()`.
 - Trang bình thường ghép `Header` + `<main className="container-page">` + `Footer`. Địa chỉ trang bằng tiếng Việt không dấu (`/dang-nhap`).
 - Chữ trên giao diện và thông báo lỗi: tiếng Việt có dấu. Tên biến / hàm: tiếng Anh.
 - Mỗi chức năng một thư mục module: `<tên>.module.ts`, `.controller.ts`, `.service.ts`.
+
+- Footer nền sáng, chia theo miền. **Footer chỉ để link ngắn**, không ghi giải thích dài hay danh sách tên (chủ project chê lung tung). Chỉ gắn vào menu những trang đã làm xong ("Chuyến đi của tôi" thêm sau).
+- Trang Khám phá `/kham-pha`: chưa lọc thì hiện nhiều mục (`Discover`), đang lọc thì hiện lưới kết quả (`Results`). Bộ lọc nằm trên địa chỉ `?noi=da-nang&loai=bien&q=cau`, `?xem=tat-ca` là xem hết. 42 địa điểm mẫu ở `frontend/src/lib/places.ts`, **chưa nối backend**. Nút tim tạm lưu trong trình duyệt (`LikeButton`), có API yêu thích thì chuyển sang lưu theo tài khoản. Ảnh địa điểm lấy link Unsplash, không tải về; `photoUrl()` và `remotePatterns` trong `next.config.ts` phải khớp nhau.
 
 ## Lộ trình
 
@@ -60,5 +64,7 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 2. Địa điểm, tìm kiếm, yêu thích, đánh giá · 3. Lịch trình làm tay, bản đồ, kéo thả · 4. AI tạo và sửa lịch trình (so giá các bên AI cho chủ project chọn trước) · 5. Chat AI, thời tiết · 6. Nhóm, realtime, bình chọn, thông báo · 7. Chia tiền · 8. Admin, thống kê · 9. Hoàn thiện, quên mật khẩu, PDF, CI đẩy image lên Docker Hub
 
 Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ giao diện: trang chủ, đăng ký, đăng nhập ✅ ⑤ hồ sơ (đổi tên, mật khẩu), rồi đăng nhập Google ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
+
+Đang làm giao diện trước (chủ project chọn 2026-12): ① Khám phá ✅ (còn bảng địa điểm + API tìm kiếm) ② chi tiết địa điểm ③ chuyến đi của tôi ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ⑥ đăng nhập Google.
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).

@@ -1,83 +1,74 @@
 import Link from "next/link";
-import { DESTINATIONS } from "@/lib/destinations";
+import { CITIES, REGIONS } from "@/lib/places";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "./Logo";
 
-const LINK = "underline-offset-4 hover:text-white hover:underline";
-
-/** Chân trang: giới thiệu, nơi đến, tài khoản, nguồn ảnh */
+/** Chân trang: điểm đến theo từng miền, link của web, dòng cuối là bản quyền */
 export async function Footer() {
   const user = await getCurrentUser();
+  const columns = [
+    ...REGIONS.map((region) => ({
+      title: region,
+      links: CITIES.filter((city) => city.region === region)
+        .slice(0, 5)
+        .map(({ slug, name }) => ({
+          href: `/kham-pha?noi=${slug}`,
+          label: name,
+        })),
+    })),
+    {
+      title: "Hung-Booking",
+      links: [
+        { href: "/gioi-thieu", label: "Giới thiệu" },
+        { href: "/#len-lich", label: "Lên lịch trình" },
+        ...(user
+          ? []
+          : [
+              { href: "/dang-nhap", label: "Đăng nhập" },
+              { href: "/dang-ky", label: "Đăng ký" },
+            ]),
+      ],
+    },
+  ];
+
   return (
-    <footer className="mt-24 bg-ink text-white/75">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.8fr_1fr_1fr_1fr]">
-        <div>
-          <Logo onDark />
-          <p className="mt-4 max-w-xs">
-            Lên lịch trình du lịch Việt Nam cho cả nhóm, có AI xếp lịch giúp.
-          </p>
-        </div>
-        <nav aria-labelledby="footer-places">
-          <h2 id="footer-places" className="mb-3 text-base text-white">
-            Nơi đến
-          </h2>
-          <ul className="space-y-2">
-            {DESTINATIONS.map(({ slug, name }) => (
-              <li key={slug}>
-                <Link href={`/?den=${slug}#len-lich`} className={LINK}>
-                  {name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-labelledby="footer-account">
-          <h2 id="footer-account" className="mb-3 text-base text-white">
-            Tài khoản
-          </h2>
-          {user ? (
-            <p>Đang đăng nhập: {user.name}</p>
-          ) : (
-            <ul className="space-y-2">
-              <li>
-                <Link href="/dang-nhap" className={LINK}>
-                  Đăng nhập
-                </Link>
-              </li>
-              <li>
-                <Link href="/dang-ky" className={LINK}>
-                  Đăng ký
-                </Link>
-              </li>
-            </ul>
-          )}
-        </nav>
-        <nav aria-labelledby="footer-project">
-          <h2 id="footer-project" className="mb-3 text-base text-white">
-            Dự án
-          </h2>
-          <a
-            href="https://github.com/Kaito1412Hung/ai-travel-planner"
-            className={LINK}
-          >
-            Mã nguồn trên GitHub
-          </a>
-        </nav>
-      </div>
+    <footer className="mt-18 border-t border-line bg-field text-[0.95rem]">
       <div className="container-page">
-        <div className="flex flex-wrap justify-between gap-x-10 gap-y-2 border-t border-white/15 py-6 text-sm">
+        <div className="grid gap-9 pt-12.5 pb-9.5 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-72">
+              Lên lịch trình du lịch Việt Nam cho cả nhóm.
+            </p>
+          </div>
+          {columns.map(({ title, links }) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="mb-3.5 text-[0.95rem]">{title}</h2>
+              <ul className="space-y-2">
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} className="hover:text-brand">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-10 gap-y-2 border-t border-line py-5.5 text-sm">
           <p>© 2026 Hung-Booking</p>
-          <p>
-            Ảnh từ{" "}
+          <div className="flex gap-6.5">
+            <Link href="/gioi-thieu#nguon-anh" className="hover:text-brand">
+              Nguồn ảnh
+            </Link>
             <a
-              href="https://unsplash.com"
-              className="underline underline-offset-4 hover:text-white"
+              href="https://github.com/Kaito1412Hung/ai-travel-planner"
+              className="hover:text-brand"
             >
-              Unsplash
+              GitHub
             </a>
-            : Mia Truong, Pete Walls, Cong Long Vu, Toan Le, Chu CHU, bovin
-            wook, Markus Winkler, Moc Diep
-          </p>
+          </div>
         </div>
       </div>
     </footer>

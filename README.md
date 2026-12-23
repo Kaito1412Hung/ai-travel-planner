@@ -2,7 +2,7 @@
 
 Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 
-> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, trang chủ, đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
+> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, trang chủ, trang khám phá địa điểm (dữ liệu mẫu), đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
 
 ## Công nghệ
 
