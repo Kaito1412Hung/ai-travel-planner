@@ -1,4 +1,6 @@
-# Đi Đâu Đây (AI Travel Planner) — sổ tay cho Claude
+# Hung-Booking (AI Travel Planner) — sổ tay cho Claude
+
+Tên hiện trên web là **Hung-Booking**. Thư mục, repo GitHub, database vẫn giữ tên `ai-travel-planner`.
 
 Web lên lịch trình du lịch Việt Nam cho nhóm bạn bằng AI. Project cho CV thực tập fullstack của chủ project.
 Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docker → giải thích từng bước, dễ hiểu.
@@ -43,14 +45,20 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 ## Quy ước code
 
+- Từ bước 5: mỗi chức năng làm **cả backend lẫn giao diện cùng lúc**, xong là bấm thử được trên web.
+- Giao diện màu "Biển" (đã duyệt): màu khai báo ở `frontend/src/app/globals.css` (`brand`, `ink`, `line`, `danger`...), không ghi mã màu lẻ trong trang. Nút chính `btn-primary`, khung nội dung `container-page`, icon dùng `lucide-react`.
+- Kiểu giao diện đã duyệt: "Thoáng": nền trắng, ảnh chụp thật bo góc, **chữ nằm ngoài ảnh**, tiêu đề Montserrat đậm vừa (chủ project chê chữ quá to và đậm), chữ thường Be Vietnam Pro. Ảnh lấy từ Unsplash (giấy phép miễn phí, đúng địa danh), để ở `frontend/src/images/`, ghi tên người chụp trong `Footer.tsx`. Hỏi trước khi tải ảnh mới.
+- **Chưa cần làm / test cho điện thoại**, chỉ lo màn hình máy tính cho tới khi chủ project nói.
+- Trang cần biết ai đang đăng nhập: gọi `getCurrentUser()` (`lib/session.ts`) trong Server Component. Form gửi bằng `apiPost()` (`lib/api.ts`), lỗi từng ô lấy từ backend. Đăng nhập / đăng xuất xong phải `router.refresh()`.
+- Trang bình thường ghép `Header` + `<main className="container-page">` + `Footer`. Địa chỉ trang bằng tiếng Việt không dấu (`/dang-nhap`).
 - Chữ trên giao diện và thông báo lỗi: tiếng Việt có dấu. Tên biến / hàm: tiếng Anh.
 - Mỗi chức năng một thư mục module: `<tên>.module.ts`, `.controller.ts`, `.service.ts`.
 
 ## Lộ trình
 
-1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 3/8)
+1. Khung NestJS + Docker + tài khoản + đưa lên mạng (đang làm: xong bước 4/8)
 2. Địa điểm, tìm kiếm, yêu thích, đánh giá · 3. Lịch trình làm tay, bản đồ, kéo thả · 4. AI tạo và sửa lịch trình (so giá các bên AI cho chủ project chọn trước) · 5. Chat AI, thời tiết · 6. Nhóm, realtime, bình chọn, thông báo · 7. Chia tiền · 8. Admin, thống kê · 9. Hoàn thiện, quên mật khẩu, PDF, CI đẩy image lên Docker Hub
 
-Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ Google, hồ sơ ⑤ giao diện ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
+Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ giao diện: trang chủ, đăng ký, đăng nhập ✅ ⑤ hồ sơ (đổi tên, mật khẩu), rồi đăng nhập Google ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).

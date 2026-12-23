@@ -11,7 +11,7 @@ export function setupApp(app: INestApplication) {
 
   // Trang tài liệu + bấm thử API: /api/docs
   const config = new DocumentBuilder()
-    .setTitle('Đi Đâu Đây API')
+    .setTitle('Hung-Booking API')
     .setDescription('API của web lên lịch trình du lịch bằng AI')
     .addCookieAuth(AUTH_COOKIE)
     .build();

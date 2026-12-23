@@ -1,5 +1,41 @@
 @import "tailwindcss";
 
+/* Bộ màu "Biển": khai báo ở đây thì dùng được bg-brand, text-ink, border-line... */
+@theme {
+  --color-brand: #0f766e;
+  --color-brand-hover: #0b5f58;
+  --color-brand-soft: #eaf5f3;
+  --color-ink: #0d2b2d;
+  --color-body: #4d5e5f;
+  --color-line: #d5dfde;
+  --color-danger: #b03024;
+}
+
 @theme inline {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white leading-relaxed text-body;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold tracking-[-0.02em] text-balance text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+/* Nút chính, dùng chung cho <button> và <Link> */
+@utility btn-primary {
+  @apply inline-flex cursor-pointer items-center justify-center rounded-xl bg-brand px-5.5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70;
+}
+
+/* Khung nội dung: canh giữa, chừa lề hai bên */
+@utility container-page {
+  @apply mx-auto w-full max-w-300 px-4.5 md:px-8;
 }

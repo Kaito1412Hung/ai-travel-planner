@@ -1,8 +1,8 @@
-# Đi Đâu Đây — AI Travel Planner
+# Hung-Booking — AI Travel Planner
 
 Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 
-> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, API đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
+> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, trang chủ, đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
 
 ## Công nghệ
 

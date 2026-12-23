@@ -1,12 +1,24 @@
-import { ServerStatus } from "@/components/ServerStatus";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { Destinations } from "@/components/home/Destinations";
+import { Hero } from "@/components/home/Hero";
+import { SampleTrip } from "@/components/home/SampleTrip";
+import { DESTINATIONS } from "@/lib/destinations";
+import { getCurrentUser } from "@/lib/session";
 
-/** Trang tạm để kiểm tra frontend nối được với backend. Giao diện thật làm ở bước 5. */
-export default function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
+  const user = await getCurrentUser();
+  const { den } = await searchParams; // địa chỉ /?den=da-lat → chọn sẵn Đà Lạt
+  const destination = DESTINATIONS.find(({ slug }) => slug === den)?.slug;
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 px-4">
-      <h1 className="text-4xl font-bold">Đi Đâu Đây</h1>
-      <p className="text-slate-600">Lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.</p>
-      <ServerStatus />
-    </main>
+    <>
+      <Header />
+      <main className="container-page">
+        <Hero loggedIn={Boolean(user)} destination={destination} />
+        <Destinations />
+        <SampleTrip startHref={user ? "/#len-lich" : "/dang-ky"} />
+      </main>
+      <Footer />
+    </>
   );
 }

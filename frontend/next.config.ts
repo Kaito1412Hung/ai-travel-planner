@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
-
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:4001";
+import { BACKEND_URL } from "./src/lib/backend-url";
 
 const nextConfig: NextConfig = {
   // Trình duyệt chỉ gọi /api/... cùng tên miền với web, Next.js chuyển tiếp sang backend.
