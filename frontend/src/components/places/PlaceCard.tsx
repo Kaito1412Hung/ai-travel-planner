@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   cityName,
   type Place,
+  photoCredit,
   photoUrl,
   placeHref,
   typeName,
@@ -23,7 +24,7 @@ export function PlaceCard({
         <Image
           src={photoUrl(place.photo)}
           alt={place.name}
-          title={`Ảnh: ${place.photoBy} / Unsplash`}
+          title={photoCredit(place)}
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(min-width: 768px) 400px, 100vw"

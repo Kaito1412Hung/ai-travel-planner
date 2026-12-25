@@ -1,11 +1,12 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { MyTrips } from "@/components/home/MyTrips";
 import { SampleTrip } from "@/components/home/SampleTrip";
 import { SearchBar } from "@/components/home/SearchBar";
 import { PhotoHero } from "@/components/PhotoHero";
 import { MustSee } from "@/components/places/MustSee";
 import { PopularCities } from "@/components/places/PopularCities";
-import { CITIES, slidesOf } from "@/lib/places";
+import { CITIES, CITIES_BY_NAME, slidesOf } from "@/lib/places";
 import { getCurrentUser } from "@/lib/session";
 
 const SLIDES = slidesOf(["phu-quoc", "ha-long", "ninh-binh"]);
@@ -32,7 +33,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             key={destination}
             loggedIn={Boolean(user)}
             destination={destination}
-            cities={CITIES}
+            cities={CITIES_BY_NAME}
           />
         </div>
       </PhotoHero>
@@ -40,6 +41,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <PopularCities />
         <SampleTrip startHref={user ? "/#len-lich" : "/dang-ky"} />
         <MustSee />
+        <MyTrips loggedIn={Boolean(user)} />
       </main>
       <Footer />
     </>

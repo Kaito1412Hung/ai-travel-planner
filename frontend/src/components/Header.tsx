@@ -8,12 +8,12 @@ import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 import { NavLink } from "./NavLink";
 
+/** Mỗi miền chỉ hiện mấy nơi đứng đầu danh sách, còn lại nằm ở trang Khám phá */
 const MENU = REGIONS.map((name) => ({
   name,
-  cities: CITIES.filter((city) => city.region === name).map((city) => ({
-    slug: city.slug,
-    name: city.name,
-  })),
+  cities: CITIES.filter((city) => city.region === name)
+    .slice(0, 8)
+    .map((city) => ({ slug: city.slug, name: city.name })),
 }));
 
 /** Thanh menu. overlay: đặt trong suốt trên ảnh lớn đầu trang */
@@ -30,10 +30,7 @@ export async function Header({ overlay = false }: { overlay?: boolean }) {
           <NavLink href="/kham-pha">Khám phá</NavLink>
           <DestinationMenu regions={MENU} />
           <NavLink href="/#len-lich">Lên lịch trình</NavLink>
-          {/* Ẩn link cho gọn thôi, người chặn thật là backend */}
-          {user?.role === "admin" && (
-            <NavLink href="/quan-ly/tai-khoan">Quản lý</NavLink>
-          )}
+          <NavLink href="/#chuyen-di">Chuyến đi của tôi</NavLink>
         </nav>
         {user ? (
           <div className="ml-auto flex min-w-0 items-center gap-2">

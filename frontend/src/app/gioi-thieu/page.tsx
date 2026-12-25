@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { PLACES } from "@/lib/places";
+import { commonsPage, PLACES } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Giới thiệu" };
 
@@ -18,8 +18,12 @@ const IMAGE_AUTHORS = [
   "Moc Diep",
 ];
 const AUTHORS = [
-  ...new Set([...IMAGE_AUTHORS, ...PLACES.map(({ photoBy }) => photoBy)]),
+  ...new Set([
+    ...IMAGE_AUTHORS,
+    ...PLACES.filter((place) => !place.license).map(({ photoBy }) => photoBy),
+  ]),
 ].sort((a, b) => a.localeCompare(b, "vi"));
+const COMMONS_PLACES = PLACES.filter((place) => place.license);
 
 export default function AboutPage() {
   return (
@@ -50,12 +54,37 @@ export default function AboutPage() {
             >
               Unsplash
             </a>
+            {" và "}
+            <a
+              href="https://commons.wikimedia.org"
+              className="font-medium text-brand underline underline-offset-4"
+            >
+              Wikimedia Commons
+            </a>
             . Cảm ơn những người đã chụp:
           </p>
         </div>
         <ul className="mt-5 max-w-4xl columns-2 gap-8 md:columns-4 [&>li]:py-1">
           {AUTHORS.map((name) => (
             <li key={name}>{name}</li>
+          ))}
+        </ul>
+        <h3 className="mt-10 text-xl">Ảnh từ Wikimedia Commons</h3>
+        <p className="mt-2 max-w-2xl">
+          Bấm vào tên để xem ảnh gốc và giấy phép. Ảnh trên web được thu nhỏ và
+          cắt cho vừa khung.
+        </p>
+        <ul className="mt-5 columns-1 gap-8 text-[0.95rem] md:columns-3 [&>li]:break-inside-avoid [&>li]:py-1">
+          {COMMONS_PLACES.map((place) => (
+            <li key={place.slug}>
+              <a
+                href={commonsPage(place)}
+                className="text-ink hover:text-brand hover:underline"
+              >
+                {place.name}
+              </a>
+              : {place.photoBy}, {place.license}
+            </li>
           ))}
         </ul>
       </main>

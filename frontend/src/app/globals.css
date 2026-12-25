@@ -21,6 +21,10 @@
 }
 
 @layer base {
+  /* Bấm link tới một mục trong trang (/#chuyen-di) thì trượt êm tới đó. Máy bật "giảm chuyển động" thì thôi */
+  html {
+    @apply motion-safe:scroll-smooth;
+  }
   body {
     @apply bg-white leading-relaxed text-body;
   }

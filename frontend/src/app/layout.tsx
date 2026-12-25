@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Montserrat } from "next/font/google";
+import { HashScroll } from "@/components/HashScroll";
 import "./globals.css";
 
 /** Chữ thường */
@@ -28,9 +29,13 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
+      data-scroll-behavior="smooth" // sang trang khác thì Next.js hiện luôn đầu trang, không trượt
       className={`${beVietnam.variable} ${montserrat.variable} antialiased`}
     >
-      <body>{children}</body>
+      <body>
+        <HashScroll />
+        {children}
+      </body>
     </html>
   );
 }

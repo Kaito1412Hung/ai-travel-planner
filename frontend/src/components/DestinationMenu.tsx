@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ALL_HREF } from "./explore/filter-href";
 import { NAV_ITEM } from "./NavLink";
 
 interface Region {
@@ -43,27 +44,36 @@ export function DestinationMenu({ regions }: { regions: Region[] }) {
       </button>
       {open && (
         <div className="absolute top-full left-0 z-20 pt-1.5">
-          <div className="grid grid-cols-[repeat(3,8.5rem)] gap-5 rounded-2xl bg-white px-7 py-6 text-body shadow-2xl shadow-ink/25">
-            {regions.map(({ name, cities }) => (
-              <div key={name}>
-                <p className="mb-2 font-heading text-sm font-semibold text-ink">
-                  {name}
-                </p>
-                <ul>
-                  {cities.map((city) => (
-                    <li key={city.slug}>
-                      <Link
-                        href={`/kham-pha?noi=${city.slug}`}
-                        onClick={() => setOpen(false)}
-                        className="block rounded-md py-1 hover:text-brand"
-                      >
-                        {city.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="rounded-2xl bg-white px-7 py-6 text-body shadow-2xl shadow-ink/25">
+            <div className="grid grid-cols-[repeat(3,8.5rem)] gap-5">
+              {regions.map(({ name, cities }) => (
+                <div key={name}>
+                  <p className="mb-2 font-heading text-sm font-semibold text-ink">
+                    {name}
+                  </p>
+                  <ul>
+                    {cities.map((city) => (
+                      <li key={city.slug}>
+                        <Link
+                          href={`/kham-pha?noi=${city.slug}`}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-md py-1 hover:text-brand"
+                        >
+                          {city.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <Link
+              href={ALL_HREF}
+              onClick={() => setOpen(false)}
+              className="mt-4 block border-t border-line pt-4 font-medium text-brand hover:underline"
+            >
+              Xem tất cả địa điểm
+            </Link>
           </div>
         </div>
       )}

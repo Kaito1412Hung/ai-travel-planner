@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Carousel } from "@/components/Carousel";
 import { MustSee } from "@/components/places/MustSee";
 import { PhotoTile } from "@/components/places/PhotoTile";
@@ -10,7 +9,6 @@ import {
   BEACHES,
   CITIES,
   cityName,
-  countIn,
   PLACES,
   pickPlaces,
   placeHref,
@@ -49,16 +47,22 @@ export function Discover() {
       </section>
 
       <section>
-        <SectionTitle title="Khám phá theo miền" />
+        <SectionTitle
+          title="Khám phá theo miền"
+          note={`${CITIES.length} điểm đến, đủ 34 tỉnh, thành phố`}
+          link={{ href: ALL_HREF, label: `Xem hết ${PLACES.length} địa điểm` }}
+        />
         <RegionTabs
           start="Miền Trung"
           regions={REGIONS.map((name) => ({
             name,
             content: (
               <Carousel label={name} perView={4} arrowTop="5.6rem">
-                {placesInRegion(name).map((place) => (
-                  <PlaceCard key={place.name} place={place} />
-                ))}
+                {placesInRegion(name)
+                  .slice(0, 12)
+                  .map((place) => (
+                    <PlaceCard key={place.name} place={place} />
+                  ))}
               </Carousel>
             ),
           }))}
@@ -66,32 +70,6 @@ export function Discover() {
       </section>
 
       <PlanBanner />
-
-      <section>
-        <SectionTitle title="Tất cả điểm đến" />
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-6">
-          {CITIES.map(({ slug, name }) => (
-            <li key={slug}>
-              <Link
-                href={`/kham-pha?noi=${slug}`}
-                className="block rounded-xl border border-line px-4 py-2.5 hover:border-brand"
-              >
-                <span className="block font-medium text-ink">{name}</span>
-                <span className="text-sm">{countIn(slug)} địa điểm</span>
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link
-              href={ALL_HREF}
-              className="block rounded-xl border border-brand-soft bg-brand-soft px-4 py-2.5 text-brand hover:border-brand"
-            >
-              <span className="block font-medium">Xem hết</span>
-              <span className="text-sm">{PLACES.length} địa điểm</span>
-            </Link>
-          </li>
-        </ul>
-      </section>
     </>
   );
 }

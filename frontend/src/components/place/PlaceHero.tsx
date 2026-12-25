@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { LikeButton } from "@/components/places/LikeButton";
-import { cityName, type Place, photoUrl } from "@/lib/places";
+import { cityName, type Place, photoCredit, photoUrl } from "@/lib/places";
 import { ShareButton } from "./ShareButton";
 
 /** Đầu trang chi tiết: ảnh tràn ngang, đường dẫn, tên địa điểm, nút tim và chia sẻ */
@@ -12,7 +12,7 @@ export function PlaceHero({ place }: { place: Place }) {
       <Image
         src={photoUrl(place.photo, true)}
         alt={place.name}
-        title={`Ảnh: ${place.photoBy} / Unsplash`}
+        title={photoCredit(place)}
         fill
         preload
         sizes="100vw"

@@ -6,7 +6,7 @@ import { SearchPanel } from "@/components/explore/SearchPanel";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PhotoHero } from "@/components/PhotoHero";
-import { CITIES, PLACE_TYPES, slidesOf } from "@/lib/places";
+import { CITIES, CITIES_BY_NAME, PLACE_TYPES, slidesOf } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Khám phá" };
 
@@ -43,7 +43,11 @@ export default async function ExplorePage({
             </p>
           </div>
         )}
-        <SearchPanel filter={filter} cities={CITIES} types={PLACE_TYPES} />
+        <SearchPanel
+          filter={filter}
+          cities={CITIES_BY_NAME}
+          types={PLACE_TYPES}
+        />
       </PhotoHero>
       <main className="container-page">
         {searching ? <Results filter={filter} /> : <Discover />}

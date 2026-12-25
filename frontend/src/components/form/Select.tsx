@@ -54,13 +54,13 @@ export function Select({
   const showRow = (index: number) =>
     list.current?.children[index]?.scrollIntoView({ block: "nearest" });
 
-  // Vừa mở: trang tự cuộn nếu danh sách bị khuất, rồi tới dòng đang chọn
+  // Vừa mở: tới dòng đang chọn, rồi trang tự cuộn nếu danh sách bị khuất
   useEffect(() => {
     if (!open) return;
-    list.current?.scrollIntoView({ block: "nearest" });
     list.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView({ block: "nearest" });
+    list.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
 
   function show() {

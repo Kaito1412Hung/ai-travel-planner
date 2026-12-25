@@ -9,15 +9,26 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` },
     ];
   },
-  // Ảnh địa điểm lấy thẳng từ Unsplash. Chỉ mở đúng dạng địa chỉ này để người lạ không mượn web mình nén ảnh khác
+  // Ảnh địa điểm lấy thẳng từ Unsplash và Wikimedia Commons. Chỉ mở đúng dạng địa chỉ này để người lạ không mượn web mình nén ảnh khác
   images: {
-    remotePatterns: ["?w=1400&q=80", "?w=2400&q=80"].map((search) => ({
-      protocol: "https",
-      hostname: "images.unsplash.com",
-      port: "",
-      pathname: "/photo-*",
-      search,
-    })),
+    // Giữ ảnh đã nén 31 ngày để không phải tải lại từ nguồn
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    remotePatterns: [
+      ...["?w=1400&q=80", "?w=2400&q=80"].map((search) => ({
+        protocol: "https" as const,
+        hostname: "images.unsplash.com",
+        port: "",
+        pathname: "/photo-*",
+        search,
+      })),
+      ...[1280, 1920].map((width) => ({
+        protocol: "https" as const,
+        hostname: "thumb.wikimedia.org",
+        port: "",
+        pathname: `/wikipedia/commons/thumb/*/*/*/${width}px-*`,
+        search: "",
+      })),
+    ],
   },
   turbopack: {
     rules: {

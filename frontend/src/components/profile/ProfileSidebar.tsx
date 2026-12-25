@@ -64,7 +64,7 @@ export function ProfileSidebar({ user }: { user: User }) {
           />
         </div>
       </div>
-      <ProfileNav />
+      <ProfileNav isAdmin={user.role === "admin"} />
     </aside>
   );
 }
