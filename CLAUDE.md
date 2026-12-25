@@ -57,6 +57,8 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 - Footer nền sáng, chia theo miền. **Footer chỉ để link ngắn**, không ghi giải thích dài hay danh sách tên (chủ project chê lung tung). Chỉ gắn vào menu những trang đã làm xong ("Chuyến đi của tôi" thêm sau).
 - Trang Khám phá `/kham-pha`: chưa lọc thì hiện nhiều mục (`Discover`), đang lọc thì hiện lưới kết quả (`Results`). Bộ lọc nằm trên địa chỉ `?noi=da-nang&loai=bien&q=cau`, `?xem=tat-ca` là xem hết. 42 địa điểm mẫu ở `frontend/src/lib/places.ts`, **chưa nối backend**. Nút tim tạm lưu trong trình duyệt (`LikeButton`), có API yêu thích thì chuyển sang lưu theo tài khoản. Ảnh địa điểm lấy link Unsplash, không tải về; `photoUrl()` và `remotePatterns` trong `next.config.ts` phải khớp nhau.
+- Trang chi tiết `/dia-diem/cau-rong` (kiểu "Ảnh lớn", chủ project chọn 2026-12-25): ảnh tràn ngang, khung trắng đè mép ảnh, bản đồ đứng yên ghép từ ô ảnh OpenStreetMap (`PlaceMap`, chưa cần thư viện). Nội dung nằm trong `places.ts` (`best`, `stay`, `ticket`, `area`, `about`), giá vé tra tháng 12/2026, nguồn lệch nhau thì ghi "Khoảng". Nút "Lên lịch trình" tạm về trang chủ, có trang Chuyến đi thì đổi thành "Thêm vào chuyến đi". Bản đồ lớn đánh số (kiểu 3 trong bản vẽ) để dành cho trang lịch trình.
+- Footer: chủ project để tạm như hiện tại, sẽ sửa nội dung sau (đã soạn 3 bản, nghiêng về bản "Hung-Booking, Hỗ trợ, Quy định").
 
 ## Lộ trình
 
@@ -65,6 +67,6 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ giao diện: trang chủ, đăng ký, đăng nhập ✅ ⑤ hồ sơ (đổi tên, mật khẩu), rồi đăng nhập Google ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
-Đang làm giao diện trước (chủ project chọn 2026-12): ① Khám phá ✅ (còn bảng địa điểm + API tìm kiếm) ② chi tiết địa điểm ③ chuyến đi của tôi ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ⑥ đăng nhập Google.
+Đang làm giao diện trước (chủ project chọn 2026-12): ① Khám phá ✅ (còn bảng địa điểm + API tìm kiếm) ② chi tiết địa điểm ✅ ③ chuyến đi của tôi ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ⑥ đăng nhập Google.
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).

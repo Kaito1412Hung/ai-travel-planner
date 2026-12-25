@@ -24,8 +24,14 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Nút tim. Tạm lưu trong trình duyệt này, khi backend có phần yêu thích thì lưu theo tài khoản */
-export function LikeButton({ place }: { place: string }) {
+/** Nút tim. className: cỡ và màu nền. Tạm lưu trong trình duyệt này, khi backend có phần yêu thích thì lưu theo tài khoản */
+export function LikeButton({
+  place,
+  className = "size-9 bg-white/90",
+}: {
+  place: string;
+  className?: string;
+}) {
   const liked = useSyncExternalStore(
     subscribe,
     () => read().includes(place),
@@ -51,7 +57,7 @@ export function LikeButton({ place }: { place: string }) {
       aria-pressed={liked}
       aria-label={`Thích ${place}`}
       onClick={toggle}
-      className="absolute top-2.5 right-2.5 grid size-9 cursor-pointer place-items-center rounded-full bg-white/90 text-ink hover:bg-white"
+      className={`grid cursor-pointer place-items-center rounded-full text-ink hover:bg-white ${className}`}
     >
       <Heart
         size={19}

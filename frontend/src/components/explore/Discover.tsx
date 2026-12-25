@@ -13,6 +13,7 @@ import {
   countIn,
   PLACES,
   pickPlaces,
+  placeHref,
   placesInRegion,
   REGIONS,
 } from "@/lib/places";
@@ -36,7 +37,7 @@ export function Discover() {
           {pickPlaces(BEACHES).map((place, index) => (
             <PhotoTile
               key={place.name}
-              href={`/kham-pha?noi=${place.city}&loai=bien`}
+              href={placeHref(place)}
               photo={place.photo}
               title={place.name}
               note={cityName(place.city)}
