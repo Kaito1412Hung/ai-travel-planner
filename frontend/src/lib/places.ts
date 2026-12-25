@@ -1,3 +1,5 @@
+import { plain } from "./plain";
+
 /**
  * Địa điểm mẫu để làm giao diện trước. Khi backend có bảng địa điểm thì dữ liệu này chuyển vào database.
  * slug: tên không dấu, nằm trên địa chỉ /dia-diem/cau-rong. photo: mã ảnh trên Unsplash. lat, lng: toạ độ.
@@ -876,15 +878,6 @@ export const BEACHES = [
  */
 export function photoUrl(photo: string, wide = false) {
   return `https://images.unsplash.com/photo-${photo}?w=${wide ? 2400 : 1400}&q=80`;
-}
-
-/** Bỏ dấu và viết thường: "Đà Nẵng" → "da nang", để gõ không dấu vẫn tìm ra */
-function plain(text: string) {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replaceAll("đ", "d");
 }
 
 const nameOf = (list: { slug: string; name: string }[], slug: string) =>

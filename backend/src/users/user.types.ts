@@ -1,11 +1,26 @@
-/** Thông tin người dùng được phép gửi ra ngoài (không có mật khẩu đã băm) */
-export interface User {
+/** Thông tin cơ bản của tài khoản, admin xem được trong danh sách */
+export interface Account {
   id: number;
   name: string;
   email: string;
   avatarUrl: string;
   role: 'user' | 'admin';
   createdAt: Date;
+}
+
+/** Thêm thông tin riêng tư, chỉ gửi cho chính người đó */
+export interface User extends Account {
+  phone: string;
+  /** Dạng 2004-05-20, chưa điền thì null */
+  birthday: string | null;
+  gender: '' | 'male' | 'female' | 'other';
+  city: string;
+  bio: string;
+  /** Sở thích du lịch, ví dụ ['bien', 'am-thuc'] */
+  interests: string[];
+  pace: '' | 'slow' | 'normal' | 'fast';
+  budget: '' | 'low' | 'normal' | 'high';
+  diet: string;
 }
 
 /** Thêm phần bí mật, chỉ dùng bên trong backend để kiểm tra đăng nhập */

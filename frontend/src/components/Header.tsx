@@ -30,13 +30,24 @@ export async function Header({ overlay = false }: { overlay?: boolean }) {
           <NavLink href="/kham-pha">Khám phá</NavLink>
           <DestinationMenu regions={MENU} />
           <NavLink href="/#len-lich">Lên lịch trình</NavLink>
+          {/* Ẩn link cho gọn thôi, người chặn thật là backend */}
+          {user?.role === "admin" && (
+            <NavLink href="/quan-ly/tai-khoan">Quản lý</NavLink>
+          )}
         </nav>
         {user ? (
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <Avatar name={user.name} />
-            <span className="hidden max-w-48 truncate font-medium sm:block">
-              {user.name}
-            </span>
+            {/* Bình thường chỉ thấy avatar, chạm chuột (hoặc Tab tới) thì tên trượt ra */}
+            <Link
+              href="/ho-so"
+              aria-label={`Hồ sơ của ${user.name}`}
+              className="group/me flex min-w-0 items-center rounded-full p-1 transition-colors hover:bg-brand-soft group-data-clear/header:hover:bg-white/15"
+            >
+              <Avatar name={user.name} url={user.avatarUrl} />
+              <span className="max-w-0 truncate font-medium opacity-0 transition-all duration-300 group-hover/me:max-w-48 group-hover/me:pr-3 group-hover/me:pl-2 group-hover/me:opacity-100 group-focus-visible/me:max-w-48 group-focus-visible/me:pr-3 group-focus-visible/me:pl-2 group-focus-visible/me:opacity-100">
+                {user.name}
+              </span>
+            </Link>
             <LogoutButton />
           </div>
         ) : (

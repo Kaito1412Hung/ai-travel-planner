@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
+import { AdminSeeder } from '../src/admin/admin.seeder.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { createApp } from './create-app.js';
 
@@ -51,6 +52,73 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       await db.query(`UPDATE users SET role = 'admin'`);
       await db.query(`UPDATE users SET role = 'user'`);
       expect((await get('/api/admin/users', cookie)).status).toBe(403);
+    });
+  });
+
+  describe('Cho và gỡ quyền admin', () => {
+    const setRole = (id: number | string, role: unknown, cookie = '') =>
+      request(app.getHttpServer()).patch(`/api/admin/users/${id}/role`).set('Cookie', cookie).send({ role });
+    const idOf = async (cookie: string): Promise<number> => (await get('/api/auth/me', cookie)).body.user.id;
+    /** Một admin và một người thường */
+    const setup = async () => {
+      const admin = await register('admin@test.local');
+      await db.query(`UPDATE users SET role = 'admin'`);
+      const member = await register('b@test.local');
+      return { admin, member, adminId: await idOf(admin), memberId: await idOf(member) };
+    };
+
+    test('admin cho quyền → người kia vào được ngay, gỡ quyền → bị chặn ngay', async () => {
+      const { admin, member, memberId } = await setup();
+      const given = await setRole(memberId, 'admin', admin);
+      expect(given.status).toBe(200);
+      expect(given.body.user).toMatchObject({ id: memberId, role: 'admin' });
+      expect(JSON.stringify(given.body)).not.toMatch(/password|tokenVersion|\$2/i);
+      expect((await get('/api/admin/users', member)).status).toBe(200);
+
+      expect((await setRole(memberId, 'user', admin)).status).toBe(200);
+      expect((await get('/api/admin/users', member)).status).toBe(403);
+    });
+
+    test('người thường tự cho mình quyền admin → 403, khách → 401', async () => {
+      const { member, memberId } = await setup();
+      expect((await setRole(memberId, 'admin', member)).status).toBe(403);
+      expect((await setRole(memberId, 'admin')).status).toBe(401);
+      expect((await get('/api/auth/me', member)).body.user.role).toBe('user');
+    });
+
+    test('admin tự gỡ quyền của mình → 400, vẫn là admin', async () => {
+      const { admin, adminId } = await setup();
+      const res = await setRole(adminId, 'user', admin);
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe('Bạn không tự đổi quyền của mình được');
+      expect((await get('/api/admin/users', admin)).status).toBe(200);
+    });
+
+    test('vai trò lạ, mã sai → 400, tài khoản không có → 404', async () => {
+      const { admin, memberId } = await setup();
+      expect((await setRole(memberId, 'sep', admin)).status).toBe(400);
+      expect((await setRole('abc', 'admin', admin)).status).toBe(400);
+      expect((await setRole('99999999999', 'admin', admin)).status).toBe(400);
+      expect((await setRole(2_000_000_000, 'admin', admin)).status).toBe(404);
+    });
+  });
+
+  describe('Tạo admin từ .env', () => {
+    const roles = async () => (await db.query('SELECT email, role FROM users ORDER BY id')).rows;
+
+    test('chưa có → tạo, đăng nhập vào được trang quản lý; bật lại backend → không tạo thêm', async () => {
+      await app.get(AdminSeeder).createAdmin('sep@test.local', password);
+      await app.get(AdminSeeder).createAdmin('sep@test.local', 'mat-khau-khac');
+      expect(await roles()).toEqual([{ email: 'sep@test.local', role: 'admin' }]);
+
+      const cookie = cookieOf(await login('sep@test.local', password));
+      expect((await get('/api/admin/users', cookie)).status).toBe(200);
+    });
+
+    test('người lạ đăng ký trước bằng email đó → không được lên admin', async () => {
+      await register('sep@test.local');
+      await app.get(AdminSeeder).createAdmin('sep@test.local', 'mat-khau-khac');
+      expect(await roles()).toEqual([{ email: 'sep@test.local', role: 'user' }]);
     });
   });
 

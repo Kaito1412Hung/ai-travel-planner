@@ -1,57 +1,75 @@
+import { House } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
-import thuyenCa from "@/images/thuyen-ca.jpg";
+import { photoUrl } from "@/lib/places";
 import { getCurrentUser } from "@/lib/session";
 import { AuthForm } from "./AuthForm";
+
+/** Hoàng hôn Bãi Sao, Phú Quốc */
+const PHOTO = "1698809807960-758cf416e96e";
 
 const TEXT = {
   login: {
     title: "Đăng nhập",
+    note: "Mừng bạn quay lại! Chuyến tới mình đi đâu?",
     question: "Chưa có tài khoản?",
-    other: { href: "/dang-ky", label: "Đăng ký" },
+    other: { href: "/dang-ky", label: "Đăng ký ngay" },
   },
   register: {
     title: "Tạo tài khoản",
+    note: "Chỉ mất một phút, rồi rủ cả nhóm cùng lên lịch.",
     question: "Đã có tài khoản?",
     other: { href: "/dang-nhap", label: "Đăng nhập" },
   },
 } as const;
 
-/** Trang đăng nhập / đăng ký: một bên là ảnh, một bên là form. Điện thoại thì ảnh nằm trên */
+/** Trang đăng nhập / đăng ký: ảnh phủ cả màn hình, khung trắng chứa form nằm chính giữa */
 export async function AuthPage({ mode }: { mode: "login" | "register" }) {
   if (await getCurrentUser()) redirect("/"); // đăng nhập rồi thì không cần vào đây nữa
-  const text = TEXT[mode];
+  const { title, note, question, other } = TEXT[mode];
   return (
-    <main className="grid min-h-svh grid-rows-[13rem_1fr] gap-4 p-4 md:grid-cols-[1.1fr_1fr] md:grid-rows-1">
-      <div className="relative overflow-hidden rounded-3xl">
-        <Image
-          src={thuyenCa}
-          alt="Thuyền cá neo trên biển Vũng Tàu"
-          fill
-          preload
-          placeholder="blur"
-          sizes="(min-width: 768px) 80vw, 100vw"
-          className="object-cover"
-        />
-      </div>
-      <div className="flex justify-center px-2.5 py-7 md:items-center md:px-10">
-        <div className="w-full max-w-sm">
-          <Logo />
-          <h1 className="mt-9 text-4xl">{text.title}</h1>
-          <p className="mt-2 mb-6">
-            {text.question}{" "}
+    <div className="relative flex min-h-svh flex-col bg-ink">
+      <Image
+        src={photoUrl(PHOTO, true)}
+        alt=""
+        fill
+        preload
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/25 to-ink/45" />
+      {/* data-clear: logo đổi sang màu trắng cho nổi trên ảnh */}
+      <header
+        data-clear
+        className="group/header relative flex items-center justify-between px-5 py-5 md:px-10"
+      >
+        <Logo />
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-semibold text-ink transition-colors hover:bg-brand-soft hover:text-brand"
+        >
+          <House size={18} aria-hidden />
+          Về trang chủ
+        </Link>
+      </header>
+      <main className="relative grid grow place-items-center px-4.5 pt-2 pb-14">
+        <div className="w-full max-w-110 rounded-[1.75rem] bg-white px-9 py-9 shadow-2xl shadow-ink/50">
+          <h1 className="text-3xl">{title}</h1>
+          <p className="mt-1.5 mb-6">{note}</p>
+          <AuthForm mode={mode} />
+          <p className="mt-6 border-t border-line pt-5 text-center">
+            {question}{" "}
             <Link
-              href={text.other.href}
+              href={other.href}
               className="font-semibold text-brand underline-offset-4 hover:underline"
             >
-              {text.other.label}
+              {other.label}
             </Link>
           </p>
-          <AuthForm mode={mode} />
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

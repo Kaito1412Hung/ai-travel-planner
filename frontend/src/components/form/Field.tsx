@@ -1,0 +1,38 @@
+/** Dáng chung của mọi ô nhập. Thêm viền bằng fieldBorder() */
+export const FIELD =
+  "w-full rounded-xl border bg-white px-4 py-3 text-[1.03rem] text-ink transition-shadow outline-none placeholder:text-body/60 autofill:shadow-[inset_0_0_0_99px_white] focus:border-brand focus:ring-3 focus:ring-brand/15 disabled:bg-field disabled:text-body";
+
+export const fieldBorder = (error?: string) =>
+  error ? "border-danger" : "border-line enabled:hover:border-body/50";
+
+/** Nhãn đậm phía trên, ô nhập ở giữa, dòng ghi chú hoặc báo lỗi bên dưới */
+export function Field({
+  name,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={name} className="mb-2 block font-semibold text-ink">
+        {label}
+      </label>
+      {children}
+      {(error || hint) && (
+        <p
+          id={`${name}-note`}
+          className={`mt-1.5 text-sm ${error ? "text-danger" : ""}`}
+        >
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -2,7 +2,7 @@
 
 Web lên lịch trình du lịch Việt Nam cho cả nhóm bằng AI.
 
-> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, trang chủ, trang khám phá địa điểm (dữ liệu mẫu), đăng ký, đăng nhập, phân quyền admin, chặn dò mật khẩu.
+> Đang xây dựng. Hiện có: khung NestJS + Next.js, PostgreSQL chạy bằng Docker, trang chủ, trang khám phá địa điểm (dữ liệu mẫu), đăng ký, đăng nhập, phân quyền admin (có trang quản lý tài khoản), chặn dò mật khẩu.
 
 ## Công nghệ
 
@@ -30,7 +30,7 @@ npm install --prefix frontend
 npm run dev --prefix frontend    # http://localhost:3001
 ```
 
-Tạo admin đầu tiên (đăng ký tài khoản trước):
+Tạo admin đầu tiên: chép `backend/.env.example` thành `backend/.env`, điền `ADMIN_EMAIL` và `ADMIN_PASSWORD`, backend khởi động sẽ tự tạo. Muốn nâng một tài khoản đã đăng ký lên admin:
 
 ```bash
 npm run make-admin --prefix backend -- email@cua-ban.com

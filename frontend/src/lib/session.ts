@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
 
-export interface User {
+/** Thông tin cơ bản, admin thấy trong danh sách tài khoản */
+export interface Account {
   id: number;
   name: string;
   email: string;
@@ -11,21 +12,51 @@ export interface User {
   createdAt: string;
 }
 
+/** Tài khoản của chính mình, có thêm thông tin riêng tư */
+export interface User extends Account {
+  phone: string;
+  /** Dạng 2004-05-20, chưa điền thì null */
+  birthday: string | null;
+  gender: string;
+  city: string;
+  bio: string;
+  /** Sở thích du lịch, ví dụ ["bien", "am-thuc"] */
+  interests: string[];
+  pace: string;
+  budget: string;
+  diet: string;
+}
+
+const TOKEN_COOKIE = "travel_token";
+
+/** Gọi backend từ server Next.js, kèm vé đăng nhập của người đang xem trang */
+async function fetchAsUser(path: string) {
+  const token = (await cookies()).get(TOKEN_COOKIE);
+  return fetch(`${BACKEND_URL}/api/${path}`, {
+    headers: token ? { Cookie: `${token.name}=${token.value}` } : {},
+    cache: "no-store",
+  });
+}
+
 /**
  * Người đang đăng nhập, hoặc null. Chỉ gọi trong Server Component.
  * Chạy trên server nên trang tải xong là có sẵn tên, không bị nháy từ "Đăng nhập" sang tên người dùng.
  * cache(): nhiều nơi trong cùng một trang gọi hàm này thì chỉ hỏi backend 1 lần.
  */
 export const getCurrentUser = cache(async (): Promise<User | null> => {
-  const token = (await cookies()).get("travel_token");
+  const token = (await cookies()).get(TOKEN_COOKIE);
   if (!token) return null;
   try {
-    const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
-      headers: { Cookie: `${token.name}=${token.value}` },
-      cache: "no-store",
-    });
+    const res = await fetchAsUser("auth/me");
     return res.ok ? (await res.json()).user : null;
   } catch {
     return null; // backend đang tắt: coi như chưa đăng nhập, trang vẫn xem được
   }
 });
+
+/** 50 tài khoản mới nhất. Backend tự kiểm tra lại quyền admin, không phải admin thì báo lỗi */
+export async function getUsers(): Promise<Account[]> {
+  const res = await fetchAsUser("admin/users");
+  if (!res.ok) throw new Error(`Không lấy được danh sách (${res.status})`);
+  return (await res.json()).users;
+}

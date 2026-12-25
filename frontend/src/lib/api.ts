@@ -10,13 +10,17 @@ export class ApiError extends Error {
 
 const NO_CONNECTION = "Không kết nối được máy chủ, vui lòng thử lại sau";
 
-/** Gửi POST từ trình duyệt tới backend. Lỗi thì ném ApiError có câu báo tiếng Việt */
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+/** Gửi yêu cầu từ trình duyệt tới backend. Lỗi thì ném ApiError có câu báo tiếng Việt */
+async function send<T>(
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let res: Response;
   let data: { message?: string; errors?: Record<string, string> } | null;
   try {
     res = await fetch(`/api/${path}`, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -31,3 +35,11 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
     );
   return data as T;
 }
+
+export const apiPost = <T>(path: string, body?: unknown) =>
+  send<T>("POST", path, body);
+export const apiPut = <T>(path: string, body: unknown) =>
+  send<T>("PUT", path, body);
+export const apiPatch = <T>(path: string, body: unknown) =>
+  send<T>("PATCH", path, body);
+export const apiDelete = <T>(path: string) => send<T>("DELETE", path);

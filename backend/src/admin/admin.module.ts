@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AdminController } from './admin.controller.js';
+import { AdminSeeder } from './admin.seeder.js';
 
-@Module({ imports: [AuthModule, UsersModule], controllers: [AdminController] })
+@Module({ imports: [AuthModule, UsersModule], controllers: [AdminController], providers: [AdminSeeder] })
 export class AdminModule {}

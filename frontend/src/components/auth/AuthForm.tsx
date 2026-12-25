@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import { ApiError, apiPost } from "@/lib/api";
-import { TextField } from "./TextField";
+import { TextField } from "@/components/form/TextField";
 
 /** Form dùng chung cho đăng nhập và đăng ký, chỉ khác ô "Tên của bạn" và API được gọi */
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -35,7 +35,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const errors = error?.errors ?? {};
   // method="post": lỡ bấm trước khi JavaScript tải xong thì mật khẩu cũng không hiện lên thanh địa chỉ
   return (
-    <form onSubmit={submit} method="post" noValidate className="space-y-4">
+    <form onSubmit={submit} method="post" noValidate className="space-y-5">
       {isRegister && (
         <TextField
           name="name"
@@ -57,7 +57,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         name="password"
         type="password"
         label="Mật khẩu"
-        placeholder={isRegister ? "Ít nhất 8 ký tự" : undefined}
+        placeholder={isRegister ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
         autoComplete={isRegister ? "new-password" : "current-password"}
         error={errors.password}
       />
@@ -71,7 +71,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <button
         type="submit"
         disabled={pending}
-        className="btn-primary w-full py-3.5"
+        className="btn-accent w-full rounded-2xl py-4 text-[1.05rem]"
       >
         {pending ? "Đang xử lý…" : isRegister ? "Đăng ký" : "Đăng nhập"}
       </button>

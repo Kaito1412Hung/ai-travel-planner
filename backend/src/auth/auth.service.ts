@@ -1,12 +1,13 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import type { User, UserWithSecrets } from '../users/user.types.js';
 import { UsersService } from '../users/users.service.js';
+import type { ChangePasswordDto } from '../profile/profile.schema.js';
 import type { LoginDto, RegisterDto } from './auth.schema.js';
 import { LoginLimiter } from './login-limiter.js';
+import { BCRYPT_ROUNDS, hashPassword } from './password.js';
 
-const BCRYPT_ROUNDS = 10;
 /** Mật khẩu băm giả, để email không tồn tại cũng mất thời gian như email có thật (không đoán được ai có tài khoản) */
 const FAKE_HASH = bcrypt.hashSync('mat-khau-gia', BCRYPT_ROUNDS);
 
@@ -16,8 +17,8 @@ interface TokenPayload {
   v: number;
 }
 
-function toPublic({ id, name, email, avatarUrl, role, createdAt }: UserWithSecrets): User {
-  return { id, name, email, avatarUrl, role, createdAt };
+function toPublic({ passwordHash: _hash, tokenVersion: _version, ...user }: UserWithSecrets): User {
+  return user;
 }
 
 @Injectable()
@@ -29,7 +30,7 @@ export class AuthService {
   ) {}
 
   async register(data: RegisterDto) {
-    const passwordHash = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
+    const passwordHash = await hashPassword(data.password);
     const user = await this.users.create({ name: data.name, email: data.email, passwordHash });
     if (!user) {
       throw new ConflictException({ message: 'Email này đã được đăng ký', errors: { email: 'Email đã được đăng ký' } });
@@ -45,6 +46,20 @@ export class AuthService {
     if (!user?.passwordHash || !matched) throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     this.limiter.success(ip, data.email);
     return this.openSession(user);
+  }
+
+  /** Đổi mật khẩu xong mọi vé cũ hết dùng được, trả vé mới cho thiết bị đang dùng */
+  async changePassword(me: User, data: ChangePasswordDto, ip: string) {
+    this.limiter.attempt(ip, me.email); // ai mượn máy đang đăng nhập cũng không ngồi dò mật khẩu cũ được
+    const user = await this.users.findById(me.id);
+    if (!user?.passwordHash || !(await bcrypt.compare(data.currentPassword, user.passwordHash))) {
+      const message = 'Mật khẩu hiện tại không đúng';
+      throw new BadRequestException({ message, errors: { currentPassword: message } });
+    }
+    this.limiter.success(ip, me.email);
+    const updated = await this.users.changePassword(me.id, await hashPassword(data.newPassword));
+    if (!updated) throw new UnauthorizedException('Bạn cần đăng nhập');
+    return (await this.openSession(updated)).token;
   }
 
   /** Đăng xuất mọi thiết bị: tăng token_version thì mọi vé đã phát trước đó đều sai số */

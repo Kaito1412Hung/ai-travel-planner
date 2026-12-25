@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { Select } from "@/components/form/Select";
 import type { PlaceFilter } from "@/lib/places";
 import { filterHref } from "./filter-href";
 
@@ -42,16 +43,12 @@ export function SearchPanel({
   types: Option[];
 }) {
   const router = useRouter();
-  const city = useRef<HTMLSelectElement>(null);
-  const q = useRef<HTMLInputElement>(null);
+  const text = useRef<HTMLInputElement>(null);
 
-  function search(type = filter.type) {
-    const href = filterHref({
-      q: q.current?.value.trim() ?? "",
-      city: city.current?.value ?? "",
-      type,
-    });
-    router.push(href);
+  /** Giữ bộ lọc đang có, chỉ đổi phần vừa chọn */
+  function search(change: Partial<PlaceFilter> = {}) {
+    const q = text.current?.value.trim() ?? "";
+    router.push(filterHref({ ...filter, q, ...change }));
   }
 
   return (
@@ -72,7 +69,7 @@ export function SearchPanel({
               key={slug}
               type="button"
               aria-pressed={active}
-              onClick={() => search(slug)}
+              onClick={() => search({ type: slug })}
               className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-medium ${active ? "bg-brand text-white" : "text-ink hover:bg-brand-soft"}`}
             >
               <Icon size={20} strokeWidth={1.8} aria-hidden />
@@ -82,27 +79,21 @@ export function SearchPanel({
         })}
       </div>
       <div className="grid gap-3 md:grid-cols-[1fr_1.5fr_auto]">
-        <label className={FIELD}>
-          <MapPin size={20} aria-hidden className="shrink-0" />
-          <select
-            ref={city}
-            aria-label="Điểm đến"
-            defaultValue={filter.city}
-            onChange={() => search()}
-            className={`${INPUT} cursor-pointer`}
-          >
-            <option value="">Tất cả điểm đến</option>
-            {cities.map(({ slug, name }) => (
-              <option key={slug} value={slug}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          name="city"
+          aria-label="Điểm đến"
+          icon={MapPin}
+          options={[
+            { value: "", label: "Tất cả điểm đến" },
+            ...cities.map(({ slug, name }) => ({ value: slug, label: name })),
+          ]}
+          defaultValue={filter.city}
+          onChoose={(city) => search({ city })}
+        />
         <label className={FIELD}>
           <Search size={20} aria-hidden className="shrink-0" />
           <input
-            ref={q}
+            ref={text}
             type="search"
             aria-label="Tên địa điểm"
             defaultValue={filter.q}

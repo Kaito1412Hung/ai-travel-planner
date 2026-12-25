@@ -11,7 +11,7 @@ Chủ project đang **học web cơ bản**, lần đầu dùng NestJS và Docke
 - **Luôn trả lời bằng tiếng Việt**, kể cả phần tóm tắt cuối và nút bấm.
 - **Làm từ từ, từng bước nhỏ. Xong bước nào test xong thì dừng** cho chủ project xem.
 - **Claude KHÔNG tự `git commit` và `git push`.** Chủ project tự gõ: đưa 3 lệnh ngắn gọn (viết sẵn nội dung commit), nói rõ gõ ở đâu và thấy gì là đúng.
-- Chức năng mới: giải thích + ví dụ → chờ duyệt → làm → test cả chức năng cũ → tài liệu. "Chỉ hỏi thôi" = không đụng file. Giao diện mới → vẽ bản xem trước.
+- Chức năng mới: giải thích + ví dụ → chờ duyệt → làm → test cả chức năng cũ → tài liệu. "Chỉ hỏi thôi" = không đụng file. **Giao diện mới: tự chọn kiểu rồi làm thật luôn, không vẽ bản xem trước, không dừng lại hỏi chọn kiểu** (chủ project dặn 2026-12-25).
 - Test trước khi commit: `npm run typecheck`, `lint`, `build` ở cả 2 bên, `npm test` ở backend. Push xong xem CI (khi đã có).
 - Test xong thì xoá dữ liệu test mình tạo ra. Xoá dữ liệu của chủ project → liệt kê trước, chờ xác nhận.
 - **Không đọc / sửa file `.env`**, không bao giờ commit `.env`, không ghi mật khẩu hay mã khoá trong chat. Chủ project tự điền `.env` theo `.env.example`.
@@ -34,11 +34,11 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 - Backend là **ES module**: import file trong project phải có đuôi `.js` (VD `./health.module.js`) dù file thật là `.ts`.
 - Thêm thư viện backend: dùng `npx npm@11 install <tên>` (npm 10 trên máy bị lỗi `edgesOut`). `npm ci` / `npm install` theo file khoá thì npm 10 chạy bình thường.
 - Database: `docker compose up -d` để bật, `npm run db:migrate --prefix backend` để tạo / nâng cấp bảng. Đổi bảng → thêm file mới trong `backend/src/database/migrations/` (`002_...sql`), **không sửa file đã chạy**. `docker compose down -v` xoá sạch dữ liệu → không tự chạy.
-- Trên máy không cần `.env` (có sẵn giá trị mặc định trong `env.ts`). Web thật bắt buộc có `DATABASE_URL`.
+- Trên máy chỉ cần `.env` khi muốn có admin, còn lại có sẵn giá trị mặc định trong `env.ts`. Sửa `.env` xong phải tắt bật lại backend. Web thật bắt buộc có `DATABASE_URL`.
 - `npm test` dùng database riêng `travel_planner_test`, tự xoá và tạo lại mỗi lần chạy, không đụng dữ liệu đang dùng. Cần Docker đang bật.
 - Tài liệu + bấm thử API: `/api/docs` (Swagger). Dữ liệu gửi lên kiểm tra bằng `new ZodPipe(schema)`, tài liệu lấy từ chính schema đó bằng `@ZodBody(schema, ví dụ)`.
 - Đăng nhập: JWT trong cookie httpOnly `travel_token` (đặt tên riêng vì cookie localhost dùng chung mọi cổng). API cần đăng nhập: `@UseGuards(AuthGuard)` + `@CurrentUser()`. `token_version` tăng 1 = mọi vé cũ hết dùng được.
-- API chỉ cho admin: `@RequireRole('admin')` (đã gồm AuthGuard), dán lên hàm hoặc cả controller. Tạo admin: `npm run make-admin --prefix backend -- email` (tài khoản đăng ký trước).
+- API chỉ cho admin: `@RequireRole('admin')` (đã gồm AuthGuard), dán lên hàm hoặc cả controller. Admin đầu tiên: điền `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `backend/.env`, backend bật lên chưa có thì tự tạo (`admin.seeder.ts`). Nâng một tài khoản có sẵn: `npm run make-admin --prefix backend -- email`. Các admin sau thì bấm nút ở trang `/quan-ly/tai-khoan` (`PATCH /api/admin/users/:id/role`, không tự đổi quyền của mình được). Trang quản lý mới: kiểm tra `getCurrentUser()` ngay trong trang, không phải admin thì hiện `NoPermission`.
 - Chặn dò mật khẩu: `login-limiter.ts`, sai quá 5 lần (máy + email), 30 lần (máy), 20 lần (email) trong 15 phút → 429.
 - **Bước 8 phải làm:** backend đang thấy mọi khách chung 1 IP (IP của Next.js) vì Next.js chuyển nguyên `X-Forwarded-For` do khách tự khai nên không tin được. Khi đưa lên mạng phải cấu hình `trust proxy` đúng nhà cung cấp, không thì 30 lần sai của cả web gộp lại là mọi người bị chặn.
 - `setup-app.ts` là cấu hình chung cho `main.ts` và test → thêm pipe, cookie, tiền tố... ở đó.
@@ -57,6 +57,11 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 - Footer nền sáng, chia theo miền. **Footer chỉ để link ngắn**, không ghi giải thích dài hay danh sách tên (chủ project chê lung tung). Chỉ gắn vào menu những trang đã làm xong ("Chuyến đi của tôi" thêm sau).
 - Trang Khám phá `/kham-pha`: chưa lọc thì hiện nhiều mục (`Discover`), đang lọc thì hiện lưới kết quả (`Results`). Bộ lọc nằm trên địa chỉ `?noi=da-nang&loai=bien&q=cau`, `?xem=tat-ca` là xem hết. 42 địa điểm mẫu ở `frontend/src/lib/places.ts`, **chưa nối backend**. Nút tim tạm lưu trong trình duyệt (`LikeButton`), có API yêu thích thì chuyển sang lưu theo tài khoản. Ảnh địa điểm lấy link Unsplash, không tải về; `photoUrl()` và `remotePatterns` trong `next.config.ts` phải khớp nhau.
+- Trang đăng nhập / đăng ký (làm lại 2026-12-25, chủ project chê kiểu nửa ảnh nửa form): ảnh phủ cả màn hình, không có menu, chỉ có logo góc trái và nút "Về trang chủ" góc phải, form nằm chính giữa. Ô nhập (`TextField`): nhãn đậm nằm riêng phía trên ô (chủ project không thích nhãn dính trong ô).
+- Trang hồ sơ `/ho-so` (bấm avatar trên menu; làm lại 2026-12-25, chủ project chê bản đầu xấu và thiếu thông tin): cột trái (`ProfileSidebar`) có ảnh, % hoàn thiện, 3 mục; bên phải là form trong khung `Panel`. Mục: Thông tin cá nhân (`PUT /api/profile`), `/so-thich` (`PUT /api/profile/preferences`, để dành cho AI), `/mat-khau` (`POST /api/profile/password`, các máy khác bị đăng xuất). Thông tin riêng tư chỉ trả cho chính chủ (`User`), danh sách admin dùng `Account` nên không có.
+- Ảnh đại diện: trình duyệt cắt vuông, thu còn 256px JPEG (`AvatarPicker`) rồi gửi base64, lưu trong bảng `user_avatars`, xem ở `/api/avatars/:id?v=...`.
+- Form: ô nhập dùng chung nằm ở `components/form/` (`TextField`, `TextArea`, `Select`, `Choices` là các ô bấm chọn), gửi bằng `useApiForm` (`lib/use-api-form.ts`). `Select` là ô chọn tự làm, luôn xổ xuống dưới (chủ project chê danh sách `<select>` của trình duyệt xấu và lật lên trên) → cả web dùng `Select`, không dùng thẻ `<select>`. Có `empty` thì được để trống, thêm `icon` + `title` là ra dáng khung tìm kiếm. Khung chứa nó không được `overflow-hidden`.
+- Chrome của chủ project có tiện ích chèn `bis_skin_checked` vào trang nên Next.js báo "Issues" đỏ (hydration), không phải lỗi của web.
 - Trang chi tiết `/dia-diem/cau-rong` (kiểu "Ảnh lớn", chủ project chọn 2026-12-25): ảnh tràn ngang, khung trắng đè mép ảnh, bản đồ đứng yên ghép từ ô ảnh OpenStreetMap (`PlaceMap`, chưa cần thư viện). Nội dung nằm trong `places.ts` (`best`, `stay`, `ticket`, `area`, `about`), giá vé tra tháng 12/2026, nguồn lệch nhau thì ghi "Khoảng". Nút "Lên lịch trình" tạm về trang chủ, có trang Chuyến đi thì đổi thành "Thêm vào chuyến đi". Bản đồ lớn đánh số (kiểu 3 trong bản vẽ) để dành cho trang lịch trình.
 - Footer: chủ project để tạm như hiện tại, sẽ sửa nội dung sau (đã soạn 3 bản, nghiêng về bản "Hung-Booking, Hỗ trợ, Quy định").
 
@@ -67,6 +72,6 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ giao diện: trang chủ, đăng ký, đăng nhập ✅ ⑤ hồ sơ (đổi tên, mật khẩu), rồi đăng nhập Google ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
-Đang làm giao diện trước (chủ project chọn 2026-12): ① Khám phá ✅ (còn bảng địa điểm + API tìm kiếm) ② chi tiết địa điểm ✅ ③ chuyến đi của tôi ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ⑥ đăng nhập Google.
+Đã có giao diện Khám phá và chi tiết địa điểm. Từ 2026-12-25 chủ project muốn làm chắc phần cơ bản trước: ① phân quyền trên web ✅ ② CRUD địa điểm (bảng, API tìm kiếm, trang quản lý, chuyển 42 chỗ trong `places.ts` vào database) ③ CRUD chuyến đi (kiểu "Chuyến sắp tới": ảnh lớn có đếm ngược, các chuyến khác ở dưới) ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ✅ ⑥ đăng nhập Google.
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).
