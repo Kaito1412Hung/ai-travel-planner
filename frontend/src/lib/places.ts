@@ -106,6 +106,27 @@ export function photoUrl(photo: string, wide = false) {
   return `https://images.unsplash.com/photo-${photo}?w=${wide ? 2400 : 1400}&q=80`;
 }
 
+const UNSPLASH_LINK =
+  /^https:\/\/images\.unsplash\.com\/photo-(\d{10,13}-[0-9a-f]{12})(?:\?|$)/;
+const COMMONS_LINK =
+  /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)/;
+
+/** Ngược với photoUrl(): đổi địa chỉ ảnh admin dán vào thành mã để lưu. Không phải ảnh của hai nơi này thì trả "" */
+export function photoCode(link: string) {
+  const unsplash = UNSPLASH_LINK.exec(link.trim());
+  if (unsplash) return unsplash[1];
+  const commons = COMMONS_LINK.exec(link.trim());
+  if (!commons) return "";
+  try {
+    return COMMONS + decodeURIComponent(commons[1]);
+  } catch {
+    return ""; // địa chỉ bị cắt giữa chừng, ví dụ "...%E1%BA"
+  }
+}
+
+/** Ảnh Commons phải ghi giấy phép, ảnh Unsplash thì không */
+export const needsLicense = (photo: string) => photo.startsWith(COMMONS);
+
 /** Trang gốc của ảnh Commons, có tên người chụp và giấy phép. Ảnh Unsplash thì không có */
 export const commonsPage = ({ photo }: PlaceSummary) =>
   photo.startsWith(COMMONS)
@@ -134,7 +155,7 @@ export const pickBySlug = <T extends { slug: string }>(
 ) => slugs.flatMap((slug) => items.find((item) => item.slug === slug) ?? []);
 
 /** Xếp theo bảng chữ cái, dành cho ô chọn điểm đến */
-export const sortByName = (cities: City[]) =>
+export const sortByName = <T extends { name: string }>(cities: T[]) =>
   cities.toSorted((a, b) => a.name.localeCompare(b.name, "vi"));
 
 /** Ảnh lớn đầu trang của các nơi này */

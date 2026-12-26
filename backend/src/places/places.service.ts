@@ -1,11 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 import type { City, Place, PlaceSummary } from './place.types.js';
-import type { PlaceFilter } from './places.schema.js';
+import type { PlaceDto, PlaceFilter } from './places.schema.js';
+import { toSlug } from './slug.js';
 
 const SUMMARY_COLUMNS = `p.slug, p.name, c.slug AS city, c.name AS "cityName", p.type, p.note,
   p.photo, p.photo_by AS "photoBy", p.license, p.lat, p.lng`;
 const PLACE_COLUMNS = `${SUMMARY_COLUMNS}, p.best, p.stay, p.ticket, p.area, p.about`;
+
+/** Báo lỗi ở đúng một ô, cùng dạng với ZodPipe */
+const fieldError = (field: keyof PlaceDto, message: string) =>
+  new BadRequestException({ message: 'Dữ liệu chưa hợp lệ', errors: { [field]: message } });
+
+/** Database báo trùng tên trong cùng điểm đến (007_places_unique_name.sql) */
+const isSameName = (err: unknown) => (err as { constraint?: string }).constraint === 'places_city_name_idx';
 
 /** Mọi câu SQL về bảng cities và places nằm ở đây */
 @Injectable()
@@ -64,5 +72,56 @@ export class PlacesService {
       [slug],
     );
     return rows[0] ?? null;
+  }
+
+  /** Mọi điểm đến cho form của admin, kể cả nơi chưa có địa điểm */
+  async findAllCities() {
+    const { rows } = await this.db.query<Pick<City, 'slug' | 'name'>>('SELECT slug, name FROM cities ORDER BY id');
+    return rows;
+  }
+
+  /** Địa chỉ đặt theo tên. Bị trùng thì thêm điểm đến, vẫn trùng thì thêm số: cho-dem, cho-dem-da-lat, cho-dem-da-lat-2 */
+  async create(data: PlaceDto) {
+    const values = await this.toValues(data);
+    const base = toSlug(data.name) || 'dia-diem';
+    const longer = toSlug(`${base.slice(0, 50)} ${data.city}`);
+    for (let number = 0; ; number++) {
+      const slug = number === 0 ? base : number === 1 ? longer : `${longer}-${number}`;
+      const { rowCount } = await this.save(
+        `INSERT INTO places (slug, city_id, name, type, note, photo, photo_by, license, lat, lng, best, stay, ticket, area, about)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+         ON CONFLICT (slug) DO NOTHING`,
+        [slug, ...values],
+      );
+      if (rowCount) return this.findBySlug(slug);
+    }
+  }
+
+  /** Sửa mọi thứ trừ địa chỉ. Không có địa điểm này thì trả null */
+  async update(slug: string, data: PlaceDto) {
+    await this.save(
+      `UPDATE places SET city_id = $2, name = $3, type = $4, note = $5, photo = $6, photo_by = $7, license = $8,
+         lat = $9, lng = $10, best = $11, stay = $12, ticket = $13, area = $14, about = $15, updated_at = now()
+       WHERE slug = $1`,
+      [slug, ...(await this.toValues(data))],
+    );
+    return this.findBySlug(slug);
+  }
+
+  /** Các giá trị theo đúng thứ tự cột trong hai câu lệnh trên */
+  private async toValues({ city, ...place }: PlaceDto) {
+    const { rows } = await this.db.query<{ id: number }>('SELECT id FROM cities WHERE slug = $1', [city]);
+    if (!rows[0]) throw fieldError('city', 'Không có điểm đến này');
+    const { name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about } = place;
+    return [rows[0].id, name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about];
+  }
+
+  private async save(sql: string, values: unknown[]) {
+    try {
+      return await this.db.query(sql, values);
+    } catch (err) {
+      if (isSameName(err)) throw fieldError('name', 'Điểm đến này đã có địa điểm trùng tên');
+      throw err;
+    }
   }
 }

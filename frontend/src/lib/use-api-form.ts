@@ -1,6 +1,6 @@
 "use client";
 
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { ApiError } from "./api";
 
 type Values = Record<string, FormDataEntryValue>;
@@ -15,21 +15,27 @@ export function useApiForm(
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState("");
+  const element = useRef<HTMLFormElement>(null);
+
+  // Có lỗi thì đưa con trỏ tới ô sai đầu tiên, form dài cũng tự cuộn tới
+  useEffect(() => {
+    if (error)
+      element.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [error]);
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault(); // không để trình duyệt tự tải lại trang
     const form = event.currentTarget;
+    element.current = form;
     setPending(true);
     setError(null);
     setDone("");
     try {
       setDone(await send(Object.fromEntries(new FormData(form)), form));
     } catch (err) {
-      const apiError = err as ApiError;
-      setError(apiError);
-      const firstWrong = Object.keys(apiError.errors ?? {})[0];
-      if (firstWrong)
-        form.querySelector<HTMLInputElement>(`[name="${firstWrong}"]`)?.focus();
+      setError(err as ApiError);
     }
     setPending(false);
   }

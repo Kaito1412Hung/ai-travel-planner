@@ -47,7 +47,7 @@ export default async function PlacePage({
             ))}
             {place.ticket !== "Miễn phí" && (
               <p className="mt-5 text-sm">
-                Giá vé xem tháng 12/2026, bạn hỏi lại trước khi đi nhé.
+                Giá vé có thể đã đổi, bạn hỏi lại trước khi đi nhé.
               </p>
             )}
           </section>

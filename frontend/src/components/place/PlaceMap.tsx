@@ -16,7 +16,13 @@ function toTile(lat: number, lng: number) {
 }
 
 /** Bản đồ đứng yên, ghim nằm chính giữa. Bản đồ kéo được sẽ làm ở trang lịch trình */
-export function PlaceMap({ place }: { place: Place }) {
+export function PlaceMap({
+  place,
+  className = "h-92",
+}: {
+  place: Pick<Place, "name" | "lat" | "lng">;
+  className?: string;
+}) {
   const { x, y } = toTile(place.lat, place.lng);
   const column = Math.floor(x);
   const row = Math.floor(y);
@@ -24,7 +30,7 @@ export function PlaceMap({ place }: { place: Place }) {
     <div
       role="img"
       aria-label={`Bản đồ vị trí ${place.name}`}
-      className="relative h-92 overflow-hidden rounded-2xl bg-brand-soft"
+      className={`relative overflow-hidden rounded-2xl bg-brand-soft ${className}`}
     >
       {ROWS.flatMap((dy) =>
         COLUMNS.map((dx) => (

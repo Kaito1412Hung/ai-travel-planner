@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
+import type { City } from "./places";
 
 /** Thông tin cơ bản, admin thấy trong danh sách tài khoản */
 export interface Account {
@@ -59,4 +60,11 @@ export async function getUsers(): Promise<Account[]> {
   const res = await fetchAsUser("admin/users");
   if (!res.ok) throw new Error(`Không lấy được danh sách (${res.status})`);
   return (await res.json()).users;
+}
+
+/** Mọi điểm đến cho form địa điểm, kể cả nơi chưa có địa điểm nào. Chỉ admin */
+export async function getAllCities(): Promise<Pick<City, "slug" | "name">[]> {
+  const res = await fetchAsUser("admin/cities");
+  if (!res.ok) throw new Error(`Không lấy được điểm đến (${res.status})`);
+  return (await res.json()).cities;
 }
