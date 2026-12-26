@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { LikeButton } from "@/components/places/LikeButton";
-import { cityName, type Place, photoCredit, photoUrl } from "@/lib/places";
+import { type Place, photoCredit, photoUrl } from "@/lib/places";
 import { ShareButton } from "./ShareButton";
 
 /** Đầu trang chi tiết: ảnh tràn ngang, đường dẫn, tên địa điểm, nút tim và chia sẻ */
@@ -34,7 +34,7 @@ export function PlaceHero({ place }: { place: Place }) {
               href={`/kham-pha?noi=${place.city}`}
               className="hover:underline"
             >
-              {cityName(place.city)}
+              {place.cityName}
             </Link>
           </nav>
           <h1 className="mt-1.5 text-4xl text-white text-shadow-lg md:text-[3.1rem]">

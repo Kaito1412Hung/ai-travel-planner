@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { coverOf, photoUrl } from "@/lib/places";
+import { photoUrl } from "@/lib/places";
+
+/** Bãi Khem, Phú Quốc */
+const PHOTO = "1732243395944-cb3ff9311091";
 
 /** Dải ảnh cuối trang, mời lên lịch trình */
 export function PlanBanner() {
   return (
     <section className="relative mt-15 overflow-hidden rounded-3xl bg-ink">
       <Image
-        src={photoUrl(coverOf("phu-quoc")?.photo ?? "", true)}
+        src={photoUrl(PHOTO, true)}
         alt=""
         fill
         sizes="(min-width: 1200px) 1140px, 100vw"

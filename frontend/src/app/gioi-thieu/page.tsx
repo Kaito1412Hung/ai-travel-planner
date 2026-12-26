@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { commonsPage, PLACES } from "@/lib/places";
+import { commonsPage, type PlaceSummary } from "@/lib/places";
+import { getPlaces } from "@/lib/places-api";
 
 export const metadata: Metadata = { title: "Giới thiệu" };
 
-/** Người chụp các ảnh trong src/images. Ảnh địa điểm thì tên nằm sẵn trong PLACES */
+/** Người chụp các ảnh trong src/images. Ảnh địa điểm thì tên nằm trong database */
 const IMAGE_AUTHORS = [
   "Mia Truong",
   "Pete Walls",
@@ -17,15 +18,16 @@ const IMAGE_AUTHORS = [
   "Markus Winkler",
   "Moc Diep",
 ];
-const AUTHORS = [
-  ...new Set([
-    ...IMAGE_AUTHORS,
-    ...PLACES.filter((place) => !place.license).map(({ photoBy }) => photoBy),
-  ]),
-].sort((a, b) => a.localeCompare(b, "vi"));
-const COMMONS_PLACES = PLACES.filter((place) => place.license);
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  // Backend đang tắt thì chỉ thiếu tên người chụp ảnh địa điểm, trang vẫn xem được
+  const places = await getPlaces().catch((): PlaceSummary[] => []);
+  const authors = [
+    ...new Set([
+      ...IMAGE_AUTHORS,
+      ...places.filter((place) => !place.license).map(({ photoBy }) => photoBy),
+    ]),
+  ].sort((a, b) => a.localeCompare(b, "vi"));
   return (
     <>
       <Header />
@@ -65,7 +67,7 @@ export default function AboutPage() {
           </p>
         </div>
         <ul className="mt-5 max-w-4xl columns-2 gap-8 md:columns-4 [&>li]:py-1">
-          {AUTHORS.map((name) => (
+          {authors.map((name) => (
             <li key={name}>{name}</li>
           ))}
         </ul>
@@ -75,17 +77,19 @@ export default function AboutPage() {
           cắt cho vừa khung.
         </p>
         <ul className="mt-5 columns-1 gap-8 text-[0.95rem] md:columns-3 [&>li]:break-inside-avoid [&>li]:py-1">
-          {COMMONS_PLACES.map((place) => (
-            <li key={place.slug}>
-              <a
-                href={commonsPage(place)}
-                className="text-ink hover:text-brand hover:underline"
-              >
-                {place.name}
-              </a>
-              : {place.photoBy}, {place.license}
-            </li>
-          ))}
+          {places
+            .filter((place) => place.license)
+            .map((place) => (
+              <li key={place.slug}>
+                <a
+                  href={commonsPage(place)}
+                  className="text-ink hover:text-brand hover:underline"
+                >
+                  {place.name}
+                </a>
+                : {place.photoBy}, {place.license}
+              </li>
+            ))}
         </ul>
       </main>
       <Footer />

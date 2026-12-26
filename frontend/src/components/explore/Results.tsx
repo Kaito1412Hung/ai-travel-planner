@@ -1,17 +1,24 @@
 import Link from "next/link";
 import { PlaceCard } from "@/components/places/PlaceCard";
-import { cityName, type PlaceFilter, searchPlaces } from "@/lib/places";
+import type { PlaceFilter } from "@/lib/places";
+import { searchPlaces } from "@/lib/places-api";
 import { ALL_HREF } from "./filter-href";
 
 /** Trang Khám phá khi đang tìm hoặc lọc: lưới kết quả */
-export function Results({ filter }: { filter: PlaceFilter }) {
-  const places = searchPlaces(filter);
+export async function Results({
+  filter,
+  cityName,
+}: {
+  filter: PlaceFilter;
+  cityName?: string;
+}) {
+  const places = await searchPlaces(filter);
   const { q, city } = filter;
   return (
     <section>
       <div className="mt-10 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="text-[1.65rem] wrap-anywhere">
-          {places.length} địa điểm{city && ` ở ${cityName(city)}`}
+          {places.length} địa điểm{cityName && ` ở ${cityName}`}
           {q && ` cho “${q}”`}
         </h1>
         <div className="flex items-center gap-5">
@@ -23,7 +30,7 @@ export function Results({ filter }: { filter: PlaceFilter }) {
           </Link>
           {city && (
             <Link href={`/?den=${city}#len-lich`} className="btn-primary">
-              Lên lịch đi {cityName(city)}
+              Lên lịch đi {cityName}
             </Link>
           )}
         </div>
@@ -31,7 +38,7 @@ export function Results({ filter }: { filter: PlaceFilter }) {
       {places.length > 0 ? (
         <ul className="grid gap-5 sm:grid-cols-2 md:grid-cols-4">
           {places.map((place, index) => (
-            <PlaceCard key={place.name} place={place} eager={index < 4} />
+            <PlaceCard key={place.slug} place={place} eager={index < 4} />
           ))}
         </ul>
       ) : (

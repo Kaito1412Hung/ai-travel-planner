@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  cityName,
-  type Place,
+  type PlaceSummary,
   photoCredit,
   photoUrl,
   placeHref,
@@ -15,7 +14,7 @@ export function PlaceCard({
   place,
   eager = false,
 }: {
-  place: Place;
+  place: PlaceSummary;
   eager?: boolean;
 }) {
   return (
@@ -33,7 +32,7 @@ export function PlaceCard({
       </div>
       <div className="px-4 pt-3 pb-4">
         <p className="text-sm">
-          {typeName(place.type)} · {cityName(place.city)}
+          {typeName(place.type)} · {place.cityName}
         </p>
         <h3 className="mt-0.5 text-[1.03rem]">
           {/* after: kéo vùng bấm của link ra phủ hết thẻ */}

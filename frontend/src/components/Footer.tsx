@@ -1,15 +1,20 @@
 import Link from "next/link";
-import { CITIES, REGIONS } from "@/lib/places";
+import { REGIONS } from "@/lib/places";
+import { getCitiesOrNone } from "@/lib/places-api";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "./Logo";
 
 /** Chân trang: điểm đến theo từng miền, link của web, dòng cuối là bản quyền */
 export async function Footer() {
-  const user = await getCurrentUser();
+  const [user, cities] = await Promise.all([
+    getCurrentUser(),
+    getCitiesOrNone(),
+  ]);
   const columns = [
     ...REGIONS.map((region) => ({
       title: region,
-      links: CITIES.filter((city) => city.region === region)
+      links: cities
+        .filter((city) => city.region === region)
         .slice(0, 5)
         .map(({ slug, name }) => ({
           href: `/kham-pha?noi=${slug}`,

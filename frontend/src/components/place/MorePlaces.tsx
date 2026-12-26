@@ -1,17 +1,13 @@
 import { PhotoTile } from "@/components/places/PhotoTile";
 import { SectionTitle } from "@/components/SectionTitle";
-import {
-  cityName,
-  type Place,
-  placeHref,
-  placesByDistance,
-} from "@/lib/places";
+import { byDistance, type Place, placeHref } from "@/lib/places";
+import { getPlaces } from "@/lib/places-api";
 
 const NEAR_KM = 50;
 
 /** Cuối trang: các nơi gần đó. Chỗ nào quanh đó ít địa điểm thì gợi ý thêm nơi cùng loại */
-export function MorePlaces({ place }: { place: Place }) {
-  const others = placesByDistance(place);
+export async function MorePlaces({ place }: { place: Place }) {
+  const others = byDistance(await getPlaces(), place);
   const near = others
     .filter(({ km }) => km <= NEAR_KM)
     .slice(0, 5)
@@ -24,7 +20,7 @@ export function MorePlaces({ place }: { place: Place }) {
     .filter(({ place: other, km }) => km > NEAR_KM && other.type === place.type)
     .map(({ place: other }) => ({
       place: other,
-      note: cityName(other.city),
+      note: other.cityName,
     }));
   const list = enough ? near : [...near, ...similar].slice(0, 4);
   const mosaic = list.length === 5; // 5 ô thì ô đầu to gấp đôi, ít hơn thì xếp một hàng

@@ -4,7 +4,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import { Select } from "@/components/form/Select";
-import type { CITIES } from "@/lib/places";
+import type { City } from "@/lib/places";
 
 const choices = (numbers: number[], unit: string) =>
   numbers.map((number) => ({
@@ -22,7 +22,7 @@ export function SearchBar({
 }: {
   loggedIn: boolean;
   destination?: string;
-  cities: typeof CITIES;
+  cities: City[];
 }) {
   const router = useRouter();
   const [notice, setNotice] = useState(false);

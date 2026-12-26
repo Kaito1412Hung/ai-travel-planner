@@ -1,11 +1,13 @@
 import { Carousel } from "@/components/Carousel";
 import { SectionTitle } from "@/components/SectionTitle";
-import { cityName, countIn, coverOf, POPULAR_CITIES } from "@/lib/places";
+import { pickBySlug, POPULAR_CITIES } from "@/lib/places";
+import { getCities } from "@/lib/places-api";
 import { ALL_HREF } from "@/components/explore/filter-href";
 import { PhotoTile } from "./PhotoTile";
 
 /** Hàng ô ảnh dọc các điểm đến nổi bật, dùng ở trang chủ và trang Khám phá */
-export function PopularCities() {
+export async function PopularCities() {
+  const cities = await getCities();
   return (
     <section>
       <SectionTitle
@@ -13,13 +15,13 @@ export function PopularCities() {
         link={{ href: ALL_HREF, label: "Xem tất cả địa điểm" }}
       />
       <Carousel label="Điểm đến nổi bật" perView={6}>
-        {POPULAR_CITIES.map((slug) => (
-          <li key={slug}>
+        {pickBySlug(cities, POPULAR_CITIES).map((city) => (
+          <li key={city.slug}>
             <PhotoTile
-              href={`/kham-pha?noi=${slug}`}
-              photo={coverOf(slug)?.photo ?? ""}
-              title={cityName(slug)}
-              note={`${countIn(slug)} địa điểm`}
+              href={`/kham-pha?noi=${city.slug}`}
+              photo={city.coverPhoto}
+              title={city.name}
+              note={`${city.placeCount} địa điểm`}
               className="h-67"
             />
           </li>

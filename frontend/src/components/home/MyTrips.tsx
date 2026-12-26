@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SectionTitle } from "@/components/SectionTitle";
-import { coverOf, photoUrl } from "@/lib/places";
+import { photoUrl } from "@/lib/places";
+
+/** Tràng An, Ninh Bình */
+const PHOTO = "1626743656249-5d8fa287b941";
 
 /**
  * Mục "Chuyến đi của tôi" ở trang chủ, bấm trên menu thì trang trượt xuống đây.
@@ -14,7 +17,7 @@ export function MyTrips({ loggedIn }: { loggedIn: boolean }) {
       <div className="grid overflow-hidden rounded-2xl border border-line md:grid-cols-2">
         <div className="relative min-h-80">
           <Image
-            src={photoUrl(coverOf("ninh-binh")?.photo ?? "")}
+            src={photoUrl(PHOTO)}
             alt=""
             fill
             sizes="(min-width: 768px) 570px, 100vw"

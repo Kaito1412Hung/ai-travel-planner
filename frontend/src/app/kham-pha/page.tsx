@@ -6,7 +6,8 @@ import { SearchPanel } from "@/components/explore/SearchPanel";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PhotoHero } from "@/components/PhotoHero";
-import { CITIES, CITIES_BY_NAME, PLACE_TYPES, slidesOf } from "@/lib/places";
+import { PLACE_TYPES, slidesOf, sortByName } from "@/lib/places";
+import { getCities } from "@/lib/places-api";
 
 export const metadata: Metadata = { title: "Khám phá" };
 
@@ -14,18 +15,19 @@ export const metadata: Metadata = { title: "Khám phá" };
 export default async function ExplorePage({
   searchParams,
 }: PageProps<"/kham-pha">) {
-  const params = await searchParams;
+  const [params, cities] = await Promise.all([searchParams, getCities()]);
+  const city = cities.find(({ slug }) => slug === params.noi);
   const filter = {
     q: typeof params.q === "string" ? params.q.trim().slice(0, 100) : "",
-    city: CITIES.find(({ slug }) => slug === params.noi)?.slug ?? "",
+    city: city?.slug ?? "",
     type: PLACE_TYPES.find(({ slug }) => slug === params.loai)?.slug ?? "",
   };
   const searching = Boolean(
     filter.q || filter.city || filter.type || params.xem === "tat-ca",
   );
   const slides = searching
-    ? slidesOf([filter.city || "ha-long"])
-    : slidesOf(["ha-long", "phu-quoc", "ninh-binh"]);
+    ? slidesOf(cities, [filter.city || "ha-long"])
+    : slidesOf(cities, ["ha-long", "phu-quoc", "ninh-binh"]);
   // key đổi thì React vẽ lại, nhờ vậy ô tìm và ảnh luôn khớp với địa chỉ
   const key = searching ? filterHref(filter) : "discover";
 
@@ -45,12 +47,16 @@ export default async function ExplorePage({
         )}
         <SearchPanel
           filter={filter}
-          cities={CITIES_BY_NAME}
+          cities={sortByName(cities)}
           types={PLACE_TYPES}
         />
       </PhotoHero>
       <main className="container-page">
-        {searching ? <Results filter={filter} /> : <Discover />}
+        {searching ? (
+          <Results filter={filter} cityName={city?.name} />
+        ) : (
+          <Discover />
+        )}
       </main>
       <Footer />
     </>

@@ -7,16 +7,17 @@ import { MorePlaces } from "@/components/place/MorePlaces";
 import { PlaceFacts } from "@/components/place/PlaceFacts";
 import { PlaceHero } from "@/components/place/PlaceHero";
 import { PlaceMap } from "@/components/place/PlaceMap";
-import { cityName, findPlace, fullName, photoUrl } from "@/lib/places";
+import { fullName, photoUrl } from "@/lib/places";
+import { findPlace } from "@/lib/places-api";
 
 /** Tên trên tab trình duyệt, ảnh và mô tả khi dán link vào Zalo, Facebook */
 export async function generateMetadata({
   params,
 }: PageProps<"/dia-diem/[slug]">): Promise<Metadata> {
-  const place = findPlace((await params).slug);
+  const place = await findPlace((await params).slug);
   if (!place) return { title: "Không tìm thấy" };
   return {
-    title: fullName(place),
+    title: fullName(place.name, place.cityName),
     description: place.about[0],
     openGraph: { images: photoUrl(place.photo) },
   };
@@ -26,9 +27,9 @@ export async function generateMetadata({
 export default async function PlacePage({
   params,
 }: PageProps<"/dia-diem/[slug]">) {
-  const place = findPlace((await params).slug);
+  const place = await findPlace((await params).slug);
   if (!place) notFound();
-  const city = cityName(place.city);
+  const { cityName } = place;
 
   return (
     <>
@@ -54,12 +55,12 @@ export default async function PlacePage({
             <PlaceMap place={place} />
             <div className="mt-3.5 flex items-center justify-between gap-5">
               <span>
-                {place.area.includes(city)
+                {place.area.includes(cityName)
                   ? place.area
-                  : `${place.area}, ${city}`}
+                  : `${place.area}, ${cityName}`}
               </span>
               <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullName(place))}`}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullName(place.name, cityName))}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 font-semibold whitespace-nowrap text-brand underline-offset-4 hover:underline"

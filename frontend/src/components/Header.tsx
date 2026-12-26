@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CITIES, REGIONS } from "@/lib/places";
+import { REGIONS } from "@/lib/places";
+import { getCitiesOrNone } from "@/lib/places-api";
 import { getCurrentUser } from "@/lib/session";
 import { Avatar } from "./Avatar";
 import { DestinationMenu } from "./DestinationMenu";
@@ -8,17 +9,20 @@ import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 import { NavLink } from "./NavLink";
 
-/** Mỗi miền chỉ hiện mấy nơi đứng đầu danh sách, còn lại nằm ở trang Khám phá */
-const MENU = REGIONS.map((name) => ({
-  name,
-  cities: CITIES.filter((city) => city.region === name)
-    .slice(0, 8)
-    .map((city) => ({ slug: city.slug, name: city.name })),
-}));
-
 /** Thanh menu. overlay: đặt trong suốt trên ảnh lớn đầu trang */
 export async function Header({ overlay = false }: { overlay?: boolean }) {
-  const user = await getCurrentUser();
+  const [user, cities] = await Promise.all([
+    getCurrentUser(),
+    getCitiesOrNone(),
+  ]);
+  // Mỗi miền chỉ hiện mấy nơi đứng đầu danh sách, còn lại nằm ở trang Khám phá
+  const menu = REGIONS.map((name) => ({
+    name,
+    cities: cities
+      .filter((city) => city.region === name)
+      .slice(0, 8)
+      .map((city) => ({ slug: city.slug, name: city.name })),
+  }));
   return (
     <HeaderBar overlay={overlay}>
       <div className="container-page flex h-19 items-center gap-3 md:gap-6">
@@ -28,7 +32,7 @@ export async function Header({ overlay = false }: { overlay?: boolean }) {
           aria-label="Menu chính"
         >
           <NavLink href="/kham-pha">Khám phá</NavLink>
-          <DestinationMenu regions={MENU} />
+          <DestinationMenu regions={menu} />
           <NavLink href="/#len-lich">Lên lịch trình</NavLink>
           <NavLink href="/#chuyen-di">Chuyến đi của tôi</NavLink>
         </nav>
