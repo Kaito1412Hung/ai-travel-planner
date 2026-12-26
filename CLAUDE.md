@@ -74,6 +74,6 @@ Dev server trong `.claude/launch.json`: `travel-backend`, `travel-frontend` → 
 
 Phần 1: ① khung project ✅ ② PostgreSQL bằng Docker + bảng users ✅ ③ đăng ký, đăng nhập, phân quyền, đăng xuất mọi thiết bị, chặn dò mật khẩu ✅ ④ giao diện: trang chủ, đăng ký, đăng nhập ✅ ⑤ hồ sơ (đổi tên, mật khẩu), rồi đăng nhập Google ⑥ test + CI ⑦ Dockerfile, bật cả web bằng 1 lệnh ⑧ đưa lên mạng
 
-Đã có giao diện Khám phá và chi tiết địa điểm. Từ 2026-12-25 chủ project muốn làm chắc phần cơ bản trước: ① phân quyền trên web ✅ ② CRUD địa điểm (bảng, API tìm kiếm, trang quản lý, chuyển 177 chỗ trong `lib/data/` vào database; chủ project dặn khoan làm, chờ nói mới bắt đầu) ③ CRUD chuyến đi (kiểu "Chuyến sắp tới": ảnh lớn có đếm ngược, các chuyến khác ở dưới) ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ✅ ⑥ đăng nhập Google.
+Đã có giao diện Khám phá và chi tiết địa điểm. Từ 2026-12-25 chủ project muốn làm chắc phần cơ bản trước: ① phân quyền trên web ✅ ② CRUD địa điểm (bảng, API tìm kiếm, trang quản lý, đang làm, chia 4 bước: bước 1 bảng `cities` + `places` và 177 chỗ đã vào database ✅, bước 2 API xem / tìm kiếm + trang Khám phá đọc từ database rồi bỏ `lib/data/`, bước 3 trang quản lý thêm / sửa, bước 4 xoá) ③ CRUD chuyến đi (kiểu "Chuyến sắp tới": ảnh lớn có đếm ngược, các chuyến khác ở dưới) ④ lịch trình từng ngày + bản đồ ⑤ hồ sơ ✅ ⑥ đăng nhập Google.
 
 AI chỉ được chọn địa điểm trong bảng của mình, backend kiểm tra lại trước khi lưu (chống bịa).
