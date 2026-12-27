@@ -74,7 +74,9 @@ async function Places({ searchParams }: { searchParams: SearchParams }) {
         cities={sortByName(cities)}
       />
       <p className="mt-5 mb-2.5">{places.length} địa điểm</p>
+      {/* Sang trang khác hoặc đổi bộ lọc thì câu "Đã xoá..." cũng mất theo */}
       <PlaceTable
+        key={`${query}&${params.trang}`}
         places={places.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
       />
       {pages > 1 && (

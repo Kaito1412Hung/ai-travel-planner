@@ -48,6 +48,11 @@
   @apply btn-primary bg-accent hover:bg-accent-hover;
 }
 
+/* Nút đỏ: việc không lấy lại được (Xoá), chỉ dùng trong hộp hỏi lại */
+@utility btn-danger {
+  @apply btn-primary bg-danger hover:bg-danger/85;
+}
+
 /* Khung nội dung: canh giữa, chừa lề hai bên */
 @utility container-page {
   @apply mx-auto w-full max-w-300 px-4.5 md:px-8;

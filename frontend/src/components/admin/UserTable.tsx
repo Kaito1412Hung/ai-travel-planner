@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { apiPatch } from "@/lib/api";
 import type { Account } from "@/lib/session";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const dateText = (iso: string) =>
   new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -107,42 +108,23 @@ export function UserTable({ users, myId }: { users: Account[]; myId: number }) {
         </table>
       </div>
 
-      <dialog
+      <ConfirmDialog
         ref={dialog}
-        aria-labelledby="change-role-title"
-        className="m-auto w-full max-w-md rounded-3xl p-7 text-body backdrop:bg-ink/60"
-      >
-        <h2 id="change-role-title" className="text-xl wrap-anywhere">
-          {removing
+        title={
+          removing
             ? `Gỡ quyền admin của ${target.name}?`
-            : `Cho ${target?.name} làm admin?`}
-        </h2>
-        <p className="mt-2">
-          {removing
+            : `Cho ${target?.name} làm admin?`
+        }
+        note={
+          removing
             ? "Người này sẽ không vào được trang quản lý nữa."
-            : "Người này sẽ vào được trang quản lý và đổi quyền của người khác, kể cả của bạn."}
-        </p>
-        <p role="alert" className="mt-2 text-danger empty:hidden">
-          {error}
-        </p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            className="cursor-pointer rounded-xl px-4 py-2.5 font-semibold hover:bg-field"
-          >
-            Thôi
-          </button>
-          <button
-            type="button"
-            onClick={changeRole}
-            disabled={pending}
-            className="btn-primary"
-          >
-            {pending ? "Đang đổi…" : removing ? "Gỡ quyền" : "Cho làm admin"}
-          </button>
-        </div>
-      </dialog>
+            : "Người này sẽ vào được trang quản lý và đổi quyền của người khác, kể cả của bạn."
+        }
+        button={removing ? "Gỡ quyền" : "Cho làm admin"}
+        pending={pending}
+        error={error}
+        onConfirm={changeRole}
+      />
     </>
   );
 }

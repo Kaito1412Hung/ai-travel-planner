@@ -47,7 +47,10 @@ export function SearchBar({
             value: slug,
             label: name,
           }))}
-          defaultValue={destination ?? "vung-tau"}
+          defaultValue={
+            destination ??
+            (cities.find(({ slug }) => slug === "vung-tau") ?? cities[0])?.slug
+          }
         />
         <Select
           name="days"

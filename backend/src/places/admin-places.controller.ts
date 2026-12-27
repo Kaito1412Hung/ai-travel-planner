@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { RequireRole } from '../auth/require-role.decorator.js';
 import { ZodBody } from '../common/api-body.js';
@@ -23,7 +23,7 @@ const EXAMPLE = {
   about: ['Đoạn giới thiệu thứ nhất.', 'Đoạn thứ hai.'],
 };
 
-/** Thêm và sửa địa điểm, chỉ admin */
+/** Thêm, sửa, xoá địa điểm, chỉ admin */
 @ApiTags('Quản trị')
 @RequireRole('admin')
 @Controller('admin')
@@ -56,5 +56,15 @@ export class AdminPlacesController {
     const place = await this.places.update(slug, data);
     if (!place) throw new NotFoundException('Không có địa điểm này');
     return { place };
+  }
+
+  @Delete('places/:slug')
+  @ApiOperation({ summary: 'Xoá hẳn địa điểm, không lấy lại được' })
+  @ApiParam({ name: 'slug', example: 'cau-rong' })
+  @ApiResponse({ status: 200, description: 'Đã xoá' })
+  @ApiResponse({ status: 404, description: 'Không có địa điểm này' })
+  async remove(@Param('slug', new ZodPipe(slugSchema)) slug: string) {
+    if (!(await this.places.remove(slug))) throw new NotFoundException('Không có địa điểm này');
+    return { deleted: true };
   }
 }

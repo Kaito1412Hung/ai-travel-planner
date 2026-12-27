@@ -108,6 +108,12 @@ export class PlacesService {
     return this.findBySlug(slug);
   }
 
+  /** Xoá hẳn. Trả false nếu không có địa điểm này */
+  async remove(slug: string) {
+    const { rowCount } = await this.db.query('DELETE FROM places WHERE slug = $1', [slug]);
+    return rowCount === 1;
+  }
+
   /** Các giá trị theo đúng thứ tự cột trong hai câu lệnh trên */
   private async toValues({ city, ...place }: PlaceDto) {
     const { rows } = await this.db.query<{ id: number }>('SELECT id FROM cities WHERE slug = $1', [city]);

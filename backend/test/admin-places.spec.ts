@@ -23,7 +23,7 @@ const PLACE = {
 };
 const COMMONS_PHOTO = 'commons/a/ab/Ảnh thử (1).jpg';
 
-describe('Admin thêm và sửa địa điểm /api/admin/places', () => {
+describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
   let app: INestApplication;
   let db: DatabaseService;
   let admin: string;
@@ -41,6 +41,7 @@ describe('Admin thêm và sửa địa điểm /api/admin/places', () => {
       .put(`/api/admin/places/${slug}`)
       .set('Cookie', cookie)
       .send({ ...PLACE, ...change });
+  const remove = (slug: string, cookie = admin) => http().delete(`/api/admin/places/${slug}`).set('Cookie', cookie);
   const count = async () =>
     (await db.query<{ total: number }>('SELECT count(*)::int AS total FROM places')).rows[0]!.total;
 
@@ -70,6 +71,7 @@ describe('Admin thêm và sửa địa điểm /api/admin/places', () => {
     ] as const) {
       expect((await add({}, cookie)).status).toBe(status);
       expect((await edit('cau-rong', {}, cookie)).status).toBe(status);
+      expect((await remove('cau-rong', cookie)).status).toBe(status);
       expect((await http().get('/api/admin/cities').set('Cookie', cookie)).status).toBe(status);
     }
     expect(await count()).toBe(177);
@@ -115,6 +117,45 @@ describe('Admin thêm và sửa địa điểm /api/admin/places', () => {
   test('sửa chỗ không có → 404', async () => {
     expect((await edit('khong-co')).status).toBe(404);
     expect(await count()).toBe(177);
+  });
+
+  test('xoá → khách không còn thấy, các chỗ khác giữ nguyên', async () => {
+    await add();
+    expect((await remove('cho-thu-nghiem')).status).toBe(200);
+    expect((await http().get('/api/places/cho-thu-nghiem')).status).toBe(404);
+    expect((await http().get('/api/places').query({ q: 'cho thu nghiem' })).body.places).toEqual([]);
+    expect(await count()).toBe(177);
+  });
+
+  test('xoá hai lần, hoặc địa chỉ sai → báo lỗi, không xoá nhầm chỗ nào', async () => {
+    await add();
+    const results = await Promise.all([remove('cho-thu-nghiem'), remove('cho-thu-nghiem')]);
+    expect(results.map(({ status }) => status).sort((a, b) => a - b)).toEqual([200, 404]);
+    expect((await remove('%25')).status).toBe(400);
+    expect(await count()).toBe(177);
+  });
+
+  test('xoá xong thêm lại đúng tên đó được', async () => {
+    await add();
+    await remove('cho-thu-nghiem');
+    expect((await add()).body.place.slug).toBe('cho-thu-nghiem');
+  });
+
+  test('xoá chỗ cuối cùng của một điểm đến → khách không thấy nơi đó nữa, form của admin vẫn chọn được', async () => {
+    await db.query(
+      `INSERT INTO cities (slug, name, province, region) VALUES ('noi-moi', 'Nơi Mới', 'Huế', 'Miền Trung')`,
+    );
+    const has = (cities: { slug: string }[]) => cities.some(({ slug }) => slug === 'noi-moi');
+    try {
+      await add({ city: 'noi-moi' });
+      expect(has((await http().get('/api/cities')).body.cities)).toBe(true);
+      await remove('cho-thu-nghiem');
+      expect(has((await http().get('/api/cities')).body.cities)).toBe(false);
+      expect(has((await http().get('/api/admin/cities').set('Cookie', admin)).body.cities)).toBe(true);
+    } finally {
+      await db.query(`DELETE FROM places WHERE city_id = (SELECT id FROM cities WHERE slug = 'noi-moi')`);
+      await db.query(`DELETE FROM cities WHERE slug = 'noi-moi'`);
+    }
   });
 
   test('trùng tên trong cùng điểm đến → báo ở ô tên, khác điểm đến thì được và địa chỉ có thêm tên nơi đó', async () => {

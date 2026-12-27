@@ -22,6 +22,7 @@ export function PhotoHero({
   children: React.ReactNode;
 }) {
   const [current, setCurrent] = useState(0);
+  const caption = slides[current]?.caption; // admin xoá hết địa điểm của nơi này thì không còn ảnh
   const [loadAll, setLoadAll] = useState(false); // ảnh đầu hiện xong mới tải các ảnh sau cho trang mở nhanh
 
   useEffect(() => {
@@ -63,10 +64,12 @@ export function PhotoHero({
       >
         {children}
       </div>
-      <p className="absolute right-7.5 bottom-4 flex items-center gap-1.5 text-sm text-white">
-        <MapPin size={17} aria-hidden />
-        {slides[current].caption}
-      </p>
+      {caption && (
+        <p className="absolute right-7.5 bottom-4 flex items-center gap-1.5 text-sm text-white">
+          <MapPin size={17} aria-hidden />
+          {caption}
+        </p>
+      )}
     </section>
   );
 }
