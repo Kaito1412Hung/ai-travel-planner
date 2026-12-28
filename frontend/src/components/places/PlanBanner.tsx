@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { photoUrl } from "@/lib/places";
+import { newTripHref } from "@/lib/trips";
 
 /** Bãi Khem, Phú Quốc */
 const PHOTO = "1732243395944-cb3ff9311091";
@@ -22,7 +23,7 @@ export function PlanBanner() {
         <p className="mt-2 mb-5 text-[1.06rem] text-white">
           Lên lịch từng ngày rồi gửi cho cả nhóm cùng xem.
         </p>
-        <Link href="/#len-lich" className="btn-accent">
+        <Link href={newTripHref()} className="btn-accent">
           Lên lịch trình
         </Link>
       </div>

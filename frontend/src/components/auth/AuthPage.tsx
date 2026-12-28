@@ -26,8 +26,15 @@ const TEXT = {
 } as const;
 
 /** Trang đăng nhập / đăng ký: ảnh phủ cả màn hình, khung trắng chứa form nằm chính giữa */
-export async function AuthPage({ mode }: { mode: "login" | "register" }) {
-  if (await getCurrentUser()) redirect("/"); // đăng nhập rồi thì không cần vào đây nữa
+export async function AuthPage({
+  mode,
+  next,
+}: {
+  mode: "login" | "register";
+  /** Xong thì đi đâu, "/" là trang chủ */
+  next: string;
+}) {
+  if (await getCurrentUser()) redirect(next); // đăng nhập rồi thì không cần vào đây nữa
   const { title, note, question, other } = TEXT[mode];
   return (
     <div className="relative flex min-h-svh flex-col bg-ink">
@@ -58,11 +65,15 @@ export async function AuthPage({ mode }: { mode: "login" | "register" }) {
         <div className="w-full max-w-110 rounded-[1.75rem] bg-white px-9 py-9 shadow-2xl shadow-ink/50">
           <h1 className="text-3xl">{title}</h1>
           <p className="mt-1.5 mb-6">{note}</p>
-          <AuthForm mode={mode} />
+          <AuthForm mode={mode} next={next} />
           <p className="mt-6 border-t border-line pt-5 text-center">
             {question}{" "}
             <Link
-              href={other.href}
+              href={
+                next === "/"
+                  ? other.href
+                  : `${other.href}?tiep=${encodeURIComponent(next)}`
+              }
               className="font-semibold text-brand underline-offset-4 hover:underline"
             >
               {other.label}

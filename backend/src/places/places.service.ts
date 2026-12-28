@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { fieldError } from '../common/field-error.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { City, Place, PlaceSummary } from './place.types.js';
 import type { PlaceDto, PlaceFilter } from './places.schema.js';
@@ -7,10 +8,6 @@ import { toSlug } from './slug.js';
 const SUMMARY_COLUMNS = `p.slug, p.name, c.slug AS city, c.name AS "cityName", p.type, p.note,
   p.photo, p.photo_by AS "photoBy", p.license, p.lat, p.lng`;
 const PLACE_COLUMNS = `${SUMMARY_COLUMNS}, p.best, p.stay, p.ticket, p.area, p.about`;
-
-/** Báo lỗi ở đúng một ô, cùng dạng với ZodPipe */
-const fieldError = (field: keyof PlaceDto, message: string) =>
-  new BadRequestException({ message: 'Dữ liệu chưa hợp lệ', errors: { [field]: message } });
 
 /** Database báo trùng tên trong cùng điểm đến (007_places_unique_name.sql) */
 const isSameName = (err: unknown) => (err as { constraint?: string }).constraint === 'places_city_name_idx';

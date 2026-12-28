@@ -6,7 +6,13 @@ import { ApiError, apiPost } from "@/lib/api";
 import { TextField } from "@/components/form/TextField";
 
 /** Form dùng chung cho đăng nhập và đăng ký, chỉ khác ô "Tên của bạn" và API được gọi */
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  next,
+}: {
+  mode: "login" | "register";
+  next: string;
+}) {
   const isRegister = mode === "register";
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -20,7 +26,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     try {
       // Luật kiểm tra từng ô nằm ở backend, ở đây chỉ hiện lỗi backend trả về
       await apiPost(`auth/${mode}`, Object.fromEntries(new FormData(form)));
-      router.replace("/");
+      router.replace(next);
       router.refresh(); // để thanh menu lấy lại tên người vừa đăng nhập
     } catch (err) {
       const apiError = err as ApiError;

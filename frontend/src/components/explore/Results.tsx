@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PlaceCard } from "@/components/places/PlaceCard";
 import type { PlaceFilter } from "@/lib/places";
 import { searchPlaces } from "@/lib/places-api";
+import { newTripHref } from "@/lib/trips";
 import { ALL_HREF } from "./filter-href";
 
 /** Trang Khám phá khi đang tìm hoặc lọc: lưới kết quả */
@@ -29,7 +30,7 @@ export async function Results({
             Bỏ bộ lọc
           </Link>
           {city && (
-            <Link href={`/?den=${city}#len-lich`} className="btn-primary">
+            <Link href={newTripHref({ den: city })} className="btn-primary">
               Lên lịch đi {cityName}
             </Link>
           )}

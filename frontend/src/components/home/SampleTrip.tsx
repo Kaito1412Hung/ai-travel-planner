@@ -3,6 +3,7 @@ import Link from "next/link";
 import baiSau from "@/images/bai-sau.jpg";
 import bunCha from "@/images/bun-cha.jpg";
 import hoangHon from "@/images/hoang-hon.jpg";
+import { newTripHref } from "@/lib/trips";
 
 const STOPS = [
   { time: "Sáng", title: "Tắm biển Bãi Sau", image: baiSau },
@@ -10,8 +11,8 @@ const STOPS = [
   { time: "Chiều", title: "Ngắm hoàng hôn trên bãi", image: hoangHon },
 ];
 
-/** Khoe trước một ngày đi chơi trông như thế nào. startHref: nút bấm dẫn đi đâu */
-export function SampleTrip({ startHref }: { startHref: string }) {
+/** Khoe trước một ngày đi chơi trông như thế nào */
+export function SampleTrip() {
   return (
     <section className="mt-15 grid items-center gap-9 rounded-3xl bg-brand-soft p-6 md:grid-cols-[1fr_1.3fr] md:gap-16 md:p-14">
       <div>
@@ -22,7 +23,7 @@ export function SampleTrip({ startHref }: { startHref: string }) {
           Ví dụ một ngày ở Vũng Tàu. Ai không thích chỗ nào thì đổi, cả nhóm
           thấy ngay.
         </p>
-        <Link href={startHref} className="btn-primary">
+        <Link href={newTripHref()} className="btn-primary">
           Tạo chuyến đi
         </Link>
       </div>

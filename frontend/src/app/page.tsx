@@ -8,12 +8,9 @@ import { MustSee } from "@/components/places/MustSee";
 import { PopularCities } from "@/components/places/PopularCities";
 import { slidesOf, sortByName } from "@/lib/places";
 import { getCities } from "@/lib/places-api";
-import { getCurrentUser } from "@/lib/session";
 
-export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const [user, cities] = await Promise.all([getCurrentUser(), getCities()]);
-  const { den } = await searchParams; // địa chỉ /?den=da-lat → chọn sẵn Đà Lạt
-  const destination = cities.find(({ slug }) => slug === den)?.slug;
+export default async function HomePage() {
+  const cities = await getCities();
   return (
     <>
       <Header overlay />
@@ -29,20 +26,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </p>
         </div>
         <div id="len-lich" className="scroll-mt-100">
-          {/* key đổi thì React vẽ lại khung này, nhờ vậy ô "Nơi đến" nhận nơi vừa chọn */}
-          <SearchBar
-            key={destination}
-            loggedIn={Boolean(user)}
-            destination={destination}
-            cities={sortByName(cities)}
-          />
+          <SearchBar cities={sortByName(cities)} />
         </div>
       </PhotoHero>
       <main className="container-page">
         <PopularCities />
-        <SampleTrip startHref={user ? "/#len-lich" : "/dang-ky"} />
+        <SampleTrip />
         <MustSee />
-        <MyTrips loggedIn={Boolean(user)} />
+        <MyTrips />
       </main>
       <Footer />
     </>

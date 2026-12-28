@@ -1,16 +1,36 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Carousel } from "@/components/Carousel";
 import { SectionTitle } from "@/components/SectionTitle";
+import { TripCard } from "@/components/trip/TripCard";
 import { photoUrl } from "@/lib/places";
+import { getCurrentUser, getMyTrips } from "@/lib/session";
+import { newTripHref } from "@/lib/trips";
 
 /** Tràng An, Ninh Bình */
 const PHOTO = "1626743656249-5d8fa287b941";
 
-/**
- * Mục "Chuyến đi của tôi" ở trang chủ, bấm trên menu thì trang trượt xuống đây.
- * Chưa có phần lưu chuyến đi nên đăng nhập rồi vẫn thấy khung trống. Có rồi thì hiện danh sách ở đây
- */
-export function MyTrips({ loggedIn }: { loggedIn: boolean }) {
+/** Mục "Chuyến đi của tôi" ở trang chủ, bấm trên menu thì trang trượt xuống đây */
+export async function MyTrips() {
+  const user = await getCurrentUser();
+  const trips = user ? await getMyTrips() : [];
+  if (trips.length > 0)
+    return (
+      <section id="chuyen-di" className="scroll-mt-26">
+        <SectionTitle
+          title="Chuyến đi của tôi"
+          link={{ href: newTripHref(), label: "Tạo chuyến đi" }}
+        />
+        <Carousel label="Chuyến đi của tôi" perView={3}>
+          {trips.map((trip) => (
+            <li key={trip.id}>
+              <TripCard trip={trip} />
+            </li>
+          ))}
+        </Carousel>
+      </section>
+    );
+
   return (
     <section id="chuyen-di" className="scroll-mt-26">
       <SectionTitle title="Chuyến đi của tôi" />
@@ -25,15 +45,14 @@ export function MyTrips({ loggedIn }: { loggedIn: boolean }) {
           />
         </div>
         <div className="self-center px-8 py-10 md:px-12">
-          {loggedIn ? (
+          {user ? (
             <>
               <h3 className="text-2xl">Bạn chưa có chuyến đi nào</h3>
               <p className="mt-2 mb-6">
-                Chọn nơi đến, mấy ngày, mấy người. Lịch trình của cả nhóm sẽ nằm
-                ở đây.
+                Chọn nơi đến, ngày đi, mấy người. Chuyến của bạn sẽ nằm ở đây.
               </p>
-              <Link href="/#len-lich" className="btn-accent">
-                Lên lịch chuyến đầu tiên
+              <Link href={newTripHref()} className="btn-accent">
+                Tạo chuyến đầu tiên
               </Link>
             </>
           ) : (

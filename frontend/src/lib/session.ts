@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
 import type { City } from "./places";
+import type { Trip } from "./trips";
 
 /** Thông tin cơ bản, admin thấy trong danh sách tài khoản */
 export interface Account {
@@ -67,4 +68,11 @@ export async function getAllCities(): Promise<Pick<City, "slug" | "name">[]> {
   const res = await fetchAsUser("admin/cities");
   if (!res.ok) throw new Error(`Không lấy được điểm đến (${res.status})`);
   return (await res.json()).cities;
+}
+
+/** Các chuyến đi của người đang đăng nhập, đi trước đứng trước */
+export async function getMyTrips(): Promise<Trip[]> {
+  const res = await fetchAsUser("trips");
+  if (!res.ok) throw new Error(`Không lấy được chuyến đi (${res.status})`);
+  return (await res.json()).trips;
 }

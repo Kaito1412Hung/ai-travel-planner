@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { registerSchema } from '../auth/auth.schema.js';
-
-/** Ngày hôm nay ở Việt Nam, dạng 2026-12-25. Cùng dạng này thì so sánh chữ cũng là so sánh ngày */
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+import { today } from '../common/today.js';
 
 /** Ô chữ tự do, để trống được */
 const text = (max: number, label: string) =>

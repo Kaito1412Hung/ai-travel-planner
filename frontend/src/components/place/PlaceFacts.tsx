@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import Link from "next/link";
 import type { Place } from "@/lib/places";
+import { newTripHref } from "@/lib/trips";
 
 /** Khung trắng đè lên mép dưới của ảnh: thông tin cần biết trước khi đi */
 export function PlaceFacts({ place }: { place: Place }) {
@@ -28,7 +29,7 @@ export function PlaceFacts({ place }: { place: Place }) {
         ))}
       </dl>
       <Link
-        href={`/?den=${place.city}#len-lich`}
+        href={newTripHref({ den: place.city })}
         className="btn-accent whitespace-nowrap"
       >
         Lên lịch trình
