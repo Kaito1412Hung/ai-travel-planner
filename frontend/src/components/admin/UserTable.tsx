@@ -4,11 +4,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { apiPatch } from "@/lib/api";
+import { dateText } from "@/lib/date-text";
 import type { Account } from "@/lib/session";
 import { ConfirmDialog } from "./ConfirmDialog";
-
-const dateText = (iso: string) =>
-  new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
 /** Bảng tài khoản, mỗi dòng có nút cho hoặc gỡ quyền admin. myId: dòng của chính mình thì không có nút */
 export function UserTable({ users, myId }: { users: Account[]; myId: number }) {
@@ -53,7 +51,7 @@ export function UserTable({ users, myId }: { users: Account[]; myId: number }) {
       <p role="status" className="min-h-7 font-medium text-brand">
         {done}
       </p>
-      <div className="mt-2 overflow-x-auto rounded-2xl border border-line">
+      <div className="mt-2 overflow-x-auto rounded-2xl border border-line bg-white">
         <table className="w-full text-left">
           <thead className="bg-field text-sm text-ink">
             <tr>

@@ -1,3 +1,4 @@
+import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { REGIONS } from "@/lib/places";
 import { getCitiesOrNone } from "@/lib/places-api";
@@ -38,6 +39,16 @@ export async function Header({ overlay = false }: { overlay?: boolean }) {
         </nav>
         {user ? (
           <div className="ml-auto flex min-w-0 items-center gap-2">
+            {user.role === "admin" && (
+              <Link
+                href="/quan-ly"
+                aria-label="Dashboard"
+                title="Dashboard"
+                className="rounded-full p-2.5 transition-colors hover:bg-brand-soft group-data-clear/header:hover:bg-white/15"
+              >
+                <LayoutDashboard size={20} aria-hidden />
+              </Link>
+            )}
             {/* Bình thường chỉ thấy avatar, chạm chuột (hoặc Tab tới) thì tên trượt ra */}
             <Link
               href="/ho-so"

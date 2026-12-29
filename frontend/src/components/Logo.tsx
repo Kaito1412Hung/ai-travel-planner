@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 /** Logo: ghim bản đồ có chữ H, nét ngang của chữ H cong như nhịp cầu. Nằm trên thanh menu trong suốt thì thành màu trắng */
-export function Logo() {
+export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="inline-flex items-center gap-2.5 font-heading text-xl font-semibold tracking-tight whitespace-nowrap text-ink group-data-clear/header:text-white"
     >
       <svg viewBox="0 0 32 40" className="h-9 w-auto" aria-hidden>

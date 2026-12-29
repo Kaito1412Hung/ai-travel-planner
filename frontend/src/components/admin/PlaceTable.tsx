@@ -54,11 +54,11 @@ export function PlaceTable({ places }: { places: PlaceSummary[] }) {
         )}
       </p>
       {places.length === 0 ? (
-        <p className="rounded-2xl border border-line py-16 text-center text-lg">
+        <p className="rounded-2xl border border-line bg-white py-16 text-center text-lg">
           Không tìm thấy địa điểm nào. Thử từ khác hoặc bỏ bớt bộ lọc nhé.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full text-left">
             <thead className="bg-field text-sm text-ink">
               <tr>

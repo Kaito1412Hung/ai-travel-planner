@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AuthPage } from "@/components/auth/AuthPage";
-import { pathAfterLogin } from "@/lib/trips";
+import { pathAfterLogin } from "@/lib/after-login";
 
 export const metadata: Metadata = { title: "Đăng ký" };
 

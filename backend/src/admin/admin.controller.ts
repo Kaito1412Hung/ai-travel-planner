@@ -7,13 +7,23 @@ import { ZodPipe } from '../common/zod.pipe.js';
 import type { User } from '../users/user.types.js';
 import { UsersService } from '../users/users.service.js';
 import { idSchema, type RoleDto, roleSchema } from './admin.schema.js';
+import { DashboardService } from './dashboard.service.js';
 
 /** Dán @RequireRole ở đây = mọi API trong controller này chỉ admin vào được */
 @ApiTags('Quản trị')
 @RequireRole('admin')
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly dashboard: DashboardService,
+  ) {}
+
+  @Get('dashboard')
+  @ApiOperation({ summary: 'Số liệu tổng quan, 5 tài khoản và 5 chuyến đi mới nhất' })
+  readDashboard() {
+    return this.dashboard.read();
+  }
 
   @Get('users')
   @ApiOperation({ summary: '50 tài khoản mới nhất' })

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Heart,
-  LockKeyhole,
-  MapPinned,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
+import { Heart, LayoutDashboard, LockKeyhole, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,20 +9,21 @@ const ITEMS = [
   { href: "/ho-so/so-thich", label: "Sở thích du lịch", icon: Heart },
   { href: "/ho-so/mat-khau", label: "Đổi mật khẩu", icon: LockKeyhole },
 ];
-const ADMIN_ITEMS = [
-  { href: "/quan-ly/dia-diem", label: "Quản lý địa điểm", icon: MapPinned },
-  { href: "/quan-ly/tai-khoan", label: "Quản lý tài khoản", icon: UsersRound },
-];
+const DASHBOARD = {
+  href: "/quan-ly",
+  label: "Dashboard",
+  icon: LayoutDashboard,
+};
 
 /**
  * Các mục của trang Hồ sơ, đang ở mục nào thì mục đó có nền.
- * Admin có thêm lối vào trang quản lý. Ẩn với người khác cho gọn thôi, người chặn thật là backend
+ * Admin có thêm lối vào Dashboard. Ẩn với người khác cho gọn thôi, người chặn thật là backend
  */
 export function ProfileNav({ isAdmin }: { isAdmin: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Hồ sơ" className="border-t border-line p-3">
-      {[...ITEMS, ...(isAdmin ? ADMIN_ITEMS : [])].map(
+      {[...ITEMS, ...(isAdmin ? [DASHBOARD] : [])].map(
         ({ href, label, icon: Icon }) => (
           <Link
             key={href}

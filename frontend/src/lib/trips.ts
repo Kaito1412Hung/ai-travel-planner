@@ -48,7 +48,7 @@ export function tripDates(start: string, end: string) {
   return `${startYear === endYear ? first : `${first}/${startYear}`} đến ${last}`;
 }
 
-const NEW_TRIP = "/tao-chuyen-di";
+export const NEW_TRIP = "/tao-chuyen-di";
 
 /** Địa chỉ form tạo chuyến, chọn sẵn những gì đã biết: /tao-chuyen-di?den=da-nang&ngay=3&nguoi=4 */
 export function newTripHref(
@@ -59,13 +59,3 @@ export function newTripHref(
   );
   return params.size > 0 ? `${NEW_TRIP}?${params}` : NEW_TRIP;
 }
-
-/**
- * Đăng nhập xong thì đi đâu, lấy từ ?tiep=... trên địa chỉ.
- * Chỉ nhận form tạo chuyến, còn lại về trang chủ: để kẻ xấu không gài link đưa người dùng sang web khác được
- */
-export const pathAfterLogin = (tiep: string | string[] | undefined) =>
-  typeof tiep === "string" &&
-  (tiep === NEW_TRIP || tiep.startsWith(`${NEW_TRIP}?`))
-    ? tiep
-    : "/";

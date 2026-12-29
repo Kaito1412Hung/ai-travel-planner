@@ -56,6 +56,31 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   }
 });
 
+/** Số liệu trang Dashboard */
+export interface DashboardData {
+  totals: {
+    places: number;
+    cities: number;
+    users: number;
+    trips: number;
+    /** Trong 7 ngày gần đây */
+    newUsers: number;
+    newTrips: number;
+  };
+  latestUsers: Account[];
+  latestTrips: (Pick<
+    Trip,
+    "id" | "cityName" | "startDate" | "endDate" | "people"
+  > & { userName: string })[];
+}
+
+/** Chỉ admin, backend tự kiểm tra lại quyền */
+export async function getDashboard(): Promise<DashboardData> {
+  const res = await fetchAsUser("admin/dashboard");
+  if (!res.ok) throw new Error(`Không lấy được số liệu (${res.status})`);
+  return res.json();
+}
+
 /** 50 tài khoản mới nhất. Backend tự kiểm tra lại quyền admin, không phải admin thì báo lỗi */
 export async function getUsers(): Promise<Account[]> {
   const res = await fetchAsUser("admin/users");

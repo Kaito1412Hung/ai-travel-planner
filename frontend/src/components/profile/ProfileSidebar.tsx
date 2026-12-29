@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import Image from "next/image";
+import { dateText } from "@/lib/date-text";
 import { photoUrl } from "@/lib/places";
 import type { User } from "@/lib/session";
 import { AvatarPicker } from "./AvatarPicker";
@@ -26,9 +27,6 @@ function percentDone(user: User) {
 /** Cột trái trang Hồ sơ: ảnh, tên, mức hoàn thiện, các mục */
 export function ProfileSidebar({ user }: { user: User }) {
   const percent = percentDone(user);
-  const joined = new Date(user.createdAt).toLocaleDateString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
   return (
     <aside className="overflow-hidden rounded-2xl border border-line bg-white lg:sticky lg:top-25">
       <div className="relative h-24 bg-ink">
@@ -52,7 +50,7 @@ export function ProfileSidebar({ user }: { user: User }) {
             Quản trị viên
           </p>
         )}
-        <p className="mt-0.5 text-sm">Tham gia từ {joined}</p>
+        <p className="mt-0.5 text-sm">Tham gia từ {dateText(user.createdAt)}</p>
         <div className="mt-5 flex justify-between text-sm">
           <span>Hồ sơ hoàn thiện</span>
           <span className="font-semibold text-ink">{percent}%</span>

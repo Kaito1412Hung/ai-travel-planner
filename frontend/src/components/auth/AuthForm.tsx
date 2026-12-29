@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
+import { pathFor } from "@/lib/after-login";
 import { ApiError, apiPost } from "@/lib/api";
+import type { User } from "@/lib/session";
 import { TextField } from "@/components/form/TextField";
 
 /** Form dùng chung cho đăng nhập và đăng ký, chỉ khác ô "Tên của bạn" và API được gọi */
@@ -25,8 +27,11 @@ export function AuthForm({
     setError(null);
     try {
       // Luật kiểm tra từng ô nằm ở backend, ở đây chỉ hiện lỗi backend trả về
-      await apiPost(`auth/${mode}`, Object.fromEntries(new FormData(form)));
-      router.replace(next);
+      const { user } = await apiPost<{ user: User }>(
+        `auth/${mode}`,
+        Object.fromEntries(new FormData(form)),
+      );
+      router.replace(pathFor(user.role, next));
       router.refresh(); // để thanh menu lấy lại tên người vừa đăng nhập
     } catch (err) {
       const apiError = err as ApiError;

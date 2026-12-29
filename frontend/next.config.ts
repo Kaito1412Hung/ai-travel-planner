@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { BACKEND_URL } from "./src/lib/backend-url";
 
 const nextConfig: NextConfig = {
+  // Nút tròn của Next.js lúc chạy trên máy: để góc phải cho khỏi che thanh bên của admin
+  devIndicators: { position: "bottom-right" },
   // Trình duyệt chỉ gọi /api/... cùng tên miền với web, Next.js chuyển tiếp sang backend.
   // Nhờ vậy cookie đăng nhập nằm đúng tên miền và không vướng CORS.
   async rewrites() {

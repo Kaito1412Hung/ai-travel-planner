@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { pathFor } from "@/lib/after-login";
 import { photoUrl } from "@/lib/places";
 import { getCurrentUser } from "@/lib/session";
 import { AuthForm } from "./AuthForm";
@@ -34,7 +35,8 @@ export async function AuthPage({
   /** Xong thì đi đâu, "/" là trang chủ */
   next: string;
 }) {
-  if (await getCurrentUser()) redirect(next); // đăng nhập rồi thì không cần vào đây nữa
+  const me = await getCurrentUser();
+  if (me) redirect(pathFor(me.role, next)); // đăng nhập rồi thì không cần vào đây nữa
   const { title, note, question, other } = TEXT[mode];
   return (
     <div className="relative flex min-h-svh flex-col bg-ink">
