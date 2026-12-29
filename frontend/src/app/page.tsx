@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MyTrips } from "@/components/home/MyTrips";
@@ -8,8 +9,12 @@ import { MustSee } from "@/components/places/MustSee";
 import { PopularCities } from "@/components/places/PopularCities";
 import { slidesOf, sortByName } from "@/lib/places";
 import { getCities } from "@/lib/places-api";
+import { getCurrentUser, openedDirectly } from "@/lib/session";
 
 export default async function HomePage() {
+  // Admin mở web thì vào thẳng Dashboard. Bấm logo, menu, "Xem trang web" thì vẫn xem được trang chủ
+  if ((await openedDirectly()) && (await getCurrentUser())?.role === "admin")
+    redirect("/quan-ly");
   const cities = await getCities();
   return (
     <>

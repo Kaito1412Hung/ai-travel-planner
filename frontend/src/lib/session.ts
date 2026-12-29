@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
 import type { City } from "./places";
@@ -55,6 +55,16 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     return null; // backend đang tắt: coi như chưa đăng nhập, trang vẫn xem được
   }
 });
+
+/**
+ * Người xem tự mở trang (gõ địa chỉ, bấm dấu trang), không phải bấm link trong web.
+ * Trình duyệt tự gửi Sec-Fetch-Site: "none" khi tự mở, "same-origin" khi bấm link trong web.
+ * Tải lại trang (F5) có thêm Cache-Control nên không tính, để đang xem trang nào thì vẫn ở trang đó
+ */
+export async function openedDirectly() {
+  const list = await headers();
+  return list.get("sec-fetch-site") === "none" && !list.has("cache-control");
+}
 
 /** Số liệu trang Dashboard */
 export interface DashboardData {

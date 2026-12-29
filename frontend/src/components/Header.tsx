@@ -42,11 +42,10 @@ export async function Header({ overlay = false }: { overlay?: boolean }) {
             {user.role === "admin" && (
               <Link
                 href="/quan-ly"
-                aria-label="Dashboard"
-                title="Dashboard"
-                className="rounded-full p-2.5 transition-colors hover:bg-brand-soft group-data-clear/header:hover:bg-white/15"
+                className="flex items-center gap-2 rounded-full border border-line px-4 py-2 font-medium transition-colors hover:bg-brand-soft group-data-clear/header:border-white/50 group-data-clear/header:hover:bg-white/15"
               >
-                <LayoutDashboard size={20} aria-hidden />
+                <LayoutDashboard size={18} aria-hidden />
+                Dashboard
               </Link>
             )}
             {/* Bình thường chỉ thấy avatar, chạm chuột (hoặc Tab tới) thì tên trượt ra */}
