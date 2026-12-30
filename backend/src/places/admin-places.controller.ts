@@ -20,6 +20,9 @@ const EXAMPLE = {
   stay: '1 tiếng',
   ticket: 'Miễn phí',
   area: 'Bờ sông Hàn',
+  opens: '00:00',
+  closes: '24:00',
+  address: 'Đường Nguyễn Văn Linh, Hải Châu',
   about: ['Đoạn giới thiệu thứ nhất.', 'Đoạn thứ hai.'],
 };
 

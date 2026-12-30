@@ -9,19 +9,25 @@ export const fieldBorder = (error?: string) =>
 export function Field({
   name,
   label,
+  hideLabel,
   hint,
   error,
   children,
 }: {
   name: string;
   label: string;
+  /** Tiêu đề phía trên đã ghi tên rồi: giấu nhãn đi, máy đọc màn hình vẫn đọc được */
+  hideLabel?: boolean;
   hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-2 block font-semibold text-ink">
+      <label
+        htmlFor={name}
+        className={hideLabel ? "sr-only" : "mb-2 block font-semibold text-ink"}
+      >
         {label}
       </label>
       {children}

@@ -1,13 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-
-/** Nền của icon, mỗi ô một màu cho dễ phân biệt */
-const COLORS = {
-  brand: "bg-brand",
-  accent: "bg-accent",
-  sky: "bg-sky",
-  violet: "bg-violet",
-};
+import { ICON_COLORS, type IconColor } from "./icon-colors";
 
 /** Ô một con số ở trang Tổng quan: icon bên trái, tên và số bên phải. Có href thì bấm được để mở trang quản lý */
 export function StatTile({
@@ -18,7 +11,7 @@ export function StatTile({
   href,
 }: {
   icon: LucideIcon;
-  color: keyof typeof COLORS;
+  color: IconColor;
   label: string;
   value: number;
   href?: string;
@@ -28,7 +21,7 @@ export function StatTile({
       className={`relative flex items-center gap-4 rounded-2xl border border-line bg-white p-4 ${href ? "transition-colors hover:border-brand" : ""}`}
     >
       <span
-        className={`grid size-13 shrink-0 place-items-center rounded-2xl text-white ${COLORS[color]}`}
+        className={`grid size-13 shrink-0 place-items-center rounded-2xl text-white ${ICON_COLORS[color]}`}
       >
         <Icon size={23} aria-hidden />
       </span>

@@ -30,6 +30,9 @@ const coordinate = (min: number, max: number) =>
     .min(min, 'Vị trí này không nằm ở Việt Nam')
     .max(max, 'Vị trí này không nằm ở Việt Nam');
 
+/** Giờ dạng 07:30, để trống là chưa rõ. Mở cả ngày là 00:00 đến 24:00 */
+const time = (pattern: RegExp) => z.string('Giờ chưa đúng').regex(pattern, 'Giờ chưa đúng, ví dụ 07:30').default('');
+
 const COMMONS = 'commons/';
 const PHOTO = /^(\d{10,13}-[0-9a-f]{12}|commons\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png))$/i;
 
@@ -49,6 +52,9 @@ export const placeSchema = z
     stay: text('thời gian chơi', 60),
     ticket: text('giá vé', 100),
     area: text('khu vực', 100),
+    opens: time(/^(([01]\d|2[0-3]):[0-5]\d)?$/),
+    closes: time(/^(([01]\d|2[0-3]):[0-5]\d|24:00)?$/),
+    address: z.string('Địa chỉ chưa đúng').overwrite(cleanText).max(200, 'Tối đa 200 ký tự').default(''),
     about: z
       .array(z.string('Bài giới thiệu chưa đúng'), 'Vui lòng nhập bài giới thiệu')
       .overwrite((paragraphs) => paragraphs.map(cleanText).filter(Boolean))
@@ -59,6 +65,12 @@ export const placeSchema = z
   .refine(({ photo, license }) => !photo.startsWith(COMMONS) || license, {
     path: ['license'],
     message: 'Ảnh Wikimedia Commons phải ghi giấy phép',
+  })
+  .refine(({ opens, closes }) => opens || !closes, { path: ['opens'], message: 'Vui lòng chọn giờ mở cửa' })
+  .refine(({ opens, closes }) => closes || !opens, { path: ['closes'], message: 'Vui lòng chọn giờ đóng cửa' })
+  .refine(({ opens, closes }) => !opens || opens !== closes, {
+    path: ['closes'],
+    message: 'Giờ đóng cửa phải khác giờ mở cửa',
   })
   // Ảnh Unsplash dùng chung một giấy phép nên không lưu
   .transform((place) => ({ ...place, license: place.photo.startsWith(COMMONS) ? place.license : '' }));

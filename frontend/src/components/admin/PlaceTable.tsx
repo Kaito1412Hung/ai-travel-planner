@@ -67,15 +67,15 @@ export function PlaceTable({
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-field text-sm text-ink">
+            <table className="admin-table">
+              <thead>
                 <tr>
                   {["Địa điểm", "Điểm đến", "Loại"].map((title) => (
-                    <th key={title} className="px-5 py-3 font-semibold">
+                    <th key={title} className="px-5 py-3.5 font-semibold">
                       {title}
                     </th>
                   ))}
-                  <th className="px-5 py-3 text-right font-semibold">
+                  <th className="px-5 py-3.5 text-right font-semibold">
                     Thao tác
                   </th>
                 </tr>
@@ -90,23 +90,23 @@ export function PlaceTable({
                     >
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-4">
-                          <span className="relative h-13 w-18 shrink-0 overflow-hidden rounded-lg bg-field">
+                          <span className="relative h-19 w-27 shrink-0 overflow-hidden rounded-lg bg-field">
                             <Image
                               src={photoUrl(place.photo)}
                               alt=""
                               fill
-                              sizes="72px"
+                              sizes="96px"
                               className="object-cover"
                             />
                           </span>
                           <div className="min-w-0 wrap-anywhere">
                             <Link
                               href={editHref}
-                              className="font-medium text-ink underline-offset-4 hover:underline"
+                              className="text-lg font-medium text-ink underline-offset-4 hover:underline"
                             >
                               {place.name}
                             </Link>
-                            <p className="text-sm">{place.note}</p>
+                            <p className="text-base">{place.note}</p>
                           </div>
                         </div>
                       </td>
@@ -114,7 +114,7 @@ export function PlaceTable({
                         {place.cityName}
                       </td>
                       <td className="px-5 py-3">
-                        <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium whitespace-nowrap text-ink">
+                        <span className="rounded-full bg-brand-soft px-3 py-1 text-base font-medium whitespace-nowrap text-ink">
                           {typeName(place.type)}
                         </span>
                       </td>

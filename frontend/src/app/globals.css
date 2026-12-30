@@ -13,9 +13,11 @@
   --color-body: #4d5e5f;
   --color-line: #d5dfde;
   --color-danger: #b03024;
-  /* Chỉ dùng cho icon ở trang Tổng quan của admin */
+  /* Chỉ dùng cho icon ở khu quản trị */
   --color-sky: #2f6fd0;
   --color-violet: #7a55c7;
+  /* Trạng thái tốt: Hoạt động */
+  --color-green: #137333;
 }
 
 @theme inline {
@@ -51,9 +53,22 @@
   @apply btn-primary bg-accent hover:bg-accent-hover;
 }
 
+/* Nút trắng có viền: việc phụ đứng cạnh nút chính (Hủy) */
+@utility btn-outline {
+  @apply btn-primary bg-white text-ink inset-ring inset-ring-line hover:bg-field;
+}
+
 /* Nút đỏ: việc không lấy lại được (Xoá), chỉ dùng trong hộp hỏi lại */
 @utility btn-danger {
   @apply btn-primary bg-danger hover:bg-danger/85;
+}
+
+/* Bảng ở khu quản trị: chữ 15px, tiêu đề cột 17px để luôn to hơn chữ bên dưới */
+@utility admin-table {
+  @apply w-full text-left text-[0.9375rem];
+  thead {
+    @apply bg-field text-[1.0625rem] text-ink;
+  }
 }
 
 /* Khung nội dung: canh giữa, chừa lề hai bên */

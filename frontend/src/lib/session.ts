@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
 import type { City } from "./places";
-import type { Trip } from "./trips";
+import type { LatestTrip, Trip } from "./trips";
 
 /** Thông tin cơ bản, admin thấy trong danh sách tài khoản */
 export interface Account {
@@ -12,6 +12,13 @@ export interface Account {
   avatarUrl: string;
   role: "user" | "admin";
   createdAt: string;
+  /** Bị khoá từ lúc nào, null là đang hoạt động */
+  lockedAt: string | null;
+}
+
+/** Một dòng trong trang Người dùng của admin */
+export interface AccountWithTrips extends Account {
+  tripCount: number;
 }
 
 /** Tài khoản của chính mình, có thêm thông tin riêng tư */
@@ -75,10 +82,7 @@ export interface DashboardData {
     trips: number;
   };
   latestUsers: Account[];
-  latestTrips: (Pick<
-    Trip,
-    "id" | "cityName" | "startDate" | "endDate" | "people"
-  > & { userName: string })[];
+  latestTrips: (LatestTrip & { userName: string })[];
 }
 
 /** Chỉ admin, backend tự kiểm tra lại quyền */
@@ -89,7 +93,7 @@ export async function getDashboard(): Promise<DashboardData> {
 }
 
 /** 50 tài khoản mới nhất. Backend tự kiểm tra lại quyền admin, không phải admin thì báo lỗi */
-export async function getUsers(): Promise<Account[]> {
+export async function getUsers(): Promise<AccountWithTrips[]> {
   const res = await fetchAsUser("admin/users");
   if (!res.ok) throw new Error(`Không lấy được danh sách (${res.status})`);
   return (await res.json()).users;

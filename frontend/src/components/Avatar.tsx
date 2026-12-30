@@ -1,5 +1,15 @@
 import Image from "next/image";
 
+const SIZES = {
+  small: { px: 36, box: "size-9", letter: "bg-brand-soft text-brand" },
+  medium: {
+    px: 80,
+    box: "size-20",
+    letter: "bg-brand text-3xl text-white",
+  },
+  large: { px: 112, box: "size-28", letter: "bg-brand text-5xl text-white" },
+};
+
 /**
  * Ảnh đại diện. Chưa có ảnh thì hiện chữ cái đầu của tên gọi.
  * Tên Việt Nam gọi bằng chữ cuối: "Nguyễn Văn An" → A
@@ -7,23 +17,23 @@ import Image from "next/image";
 export function Avatar({
   name,
   url,
-  large = false,
+  size = "small",
 }: {
   name: string;
   url: string;
-  large?: boolean;
+  size?: keyof typeof SIZES;
 }) {
-  const size = large ? 112 : 36;
+  const { px, box, letter } = SIZES[size];
   if (url)
     return (
       // unoptimized: ảnh đã thu nhỏ sẵn, Next.js khỏi nén lại
       <Image
         src={url}
         alt=""
-        width={size}
-        height={size}
+        width={px}
+        height={px}
         unoptimized
-        className={`shrink-0 rounded-full object-cover ${large ? "size-28" : "size-9"}`}
+        className={`shrink-0 rounded-full object-cover ${box}`}
       />
     );
 
@@ -31,7 +41,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${large ? "size-28 bg-brand text-5xl text-white" : "size-9 bg-brand-soft text-brand"}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${box} ${letter}`}
     >
       {Array.from(givenName)[0]?.toLocaleUpperCase("vi")}
     </span>

@@ -47,11 +47,7 @@ async function Places({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <AdminHeading
-        title="Quản lý địa điểm"
-        count={places.length}
-        note="Thêm, sửa, xoá những chỗ khách thấy trên web"
-      >
+      <AdminHeading title="Quản lý địa điểm" count={places.length}>
         <Link href="/quan-ly/them-dia-diem" className="btn-accent gap-2">
           <Plus size={20} aria-hidden />
           Thêm địa điểm
@@ -72,9 +68,9 @@ async function Places({ searchParams }: { searchParams: SearchParams }) {
           </Link>
         </p>
       )}
-      {/* key đổi thì React vẽ lại, nhờ vậy các ô luôn khớp với địa chỉ */}
+      {/* key đổi thì React vẽ lại, nhờ vậy hai ô chọn luôn khớp với địa chỉ. Không kèm từ đang tìm, vì vẽ lại là mất con trỏ đang gõ */}
       <PlaceFilters
-        key={query.toString()}
+        key={`${filter.city}&${filter.type}`}
         filter={filter}
         cities={sortByName(cities)}
       />

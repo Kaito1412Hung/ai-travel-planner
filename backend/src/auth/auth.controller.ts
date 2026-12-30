@@ -37,6 +37,7 @@ export class AuthController {
   @ZodBody(loginSchema, { email: 'a@example.com', password: 'matkhau123' })
   @ApiResponse({ status: 200, description: 'Đúng, vé nằm trong cookie' })
   @ApiResponse({ status: 401, description: 'Email hoặc mật khẩu không đúng' })
+  @ApiResponse({ status: 403, description: 'Tài khoản đã bị khoá' })
   @ApiResponse({ status: 429, description: 'Sai quá 5 lần trong 15 phút' })
   async login(
     @Body(new ZodPipe(loginSchema)) body: LoginDto,

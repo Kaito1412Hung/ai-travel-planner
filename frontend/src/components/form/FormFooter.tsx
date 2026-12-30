@@ -13,7 +13,7 @@ export function FormFooter({
 }) {
   return (
     <div
-      className={`flex items-center justify-end gap-5 border-line bg-field px-8 py-4.5 ${className}`}
+      className={`flex items-center justify-end gap-5 border-line ${className}`}
     >
       <p
         role="status"

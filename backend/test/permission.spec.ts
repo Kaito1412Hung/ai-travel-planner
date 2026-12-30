@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { AdminSeeder } from '../src/admin/admin.seeder.js';
+import { env } from '../src/config/env.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { createApp } from './create-app.js';
 
@@ -55,9 +56,15 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
     });
   });
 
-  describe('Cho và gỡ quyền admin', () => {
+  describe('Sửa và khoá tài khoản', () => {
     const setRole = (id: number | string, role: unknown, cookie = '') =>
-      request(app.getHttpServer()).patch(`/api/admin/users/${id}/role`).set('Cookie', cookie).send({ role });
+      request(app.getHttpServer())
+        .patch(`/api/admin/users/${id}`)
+        .set('Cookie', cookie)
+        .send({ name: 'Tên Mới', role });
+    const update = (id: number, data: object, cookie = '') =>
+      request(app.getHttpServer()).patch(`/api/admin/users/${id}`).set('Cookie', cookie).send(data);
+    const setLocked = (id: number, locked: unknown, cookie = '') => update(id, { locked }, cookie);
     const idOf = async (cookie: string): Promise<number> => (await get('/api/auth/me', cookie)).body.user.id;
     /** Một admin và một người thường */
     const setup = async () => {
@@ -71,7 +78,7 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       const { admin, member, memberId } = await setup();
       const given = await setRole(memberId, 'admin', admin);
       expect(given.status).toBe(200);
-      expect(given.body.user).toMatchObject({ id: memberId, role: 'admin' });
+      expect(given.body.user).toMatchObject({ id: memberId, name: 'Tên Mới', role: 'admin' });
       expect(JSON.stringify(given.body)).not.toMatch(/password|tokenVersion|\$2/i);
       expect((await get('/api/admin/users', member)).status).toBe(200);
 
@@ -90,8 +97,116 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       const { admin, adminId } = await setup();
       const res = await setRole(adminId, 'user', admin);
       expect(res.status).toBe(400);
-      expect(res.body.message).toBe('Bạn không tự đổi quyền của mình được');
+      expect(res.body.errors).toEqual({ role: 'Bạn không tự đổi quyền của mình được' });
       expect((await get('/api/admin/users', admin)).status).toBe(200);
+    });
+
+    test('admin sửa tên của mình được, tên quá ngắn thì báo đúng ô', async () => {
+      const { admin, adminId } = await setup();
+      expect((await setRole(adminId, 'admin', admin)).body.user.name).toBe('Tên Mới');
+      const res = await request(app.getHttpServer())
+        .patch(`/api/admin/users/${adminId}`)
+        .set('Cookie', admin)
+        .send({ name: ' a ', role: 'admin' });
+      expect(res.status).toBe(400);
+      expect(Object.keys(res.body.errors)).toEqual(['name']);
+    });
+
+    test('khoá → văng ra ngay, đúng mật khẩu cũng không vào được; mở khoá → đăng nhập lại được', async () => {
+      const { admin, member, memberId } = await setup();
+      const locked = await setLocked(memberId, true, admin);
+      expect(locked.status).toBe(200);
+      expect(locked.body.user.lockedAt).toBeTruthy();
+      expect((await get('/api/auth/me', member)).status).toBe(401);
+      const denied = await login('b@test.local', password);
+      expect(denied.status).toBe(403);
+      expect(denied.body.message).toBe('Tài khoản của bạn đã bị khoá');
+      expect(denied.headers['set-cookie']).toBeUndefined();
+      // Sai mật khẩu thì báo như bình thường, không lộ là đang bị khoá
+      expect((await login('b@test.local', 'sai')).status).toBe(401);
+
+      expect((await setLocked(memberId, false, admin)).body.user.lockedAt).toBeNull();
+      expect((await get('/api/auth/me', member)).status).toBe(401); // vé cũ không sống lại
+      expect((await login('b@test.local', password)).status).toBe(200);
+    });
+
+    test('đặt lại mật khẩu → văng ra, mật khẩu cũ hết dùng, mật khẩu mới vào được', async () => {
+      const { admin, member, memberId } = await setup();
+      const res = await update(memberId, { password: 'matkhau-moi-2' }, admin);
+      expect(res.status).toBe(200);
+      expect(JSON.stringify(res.body)).not.toMatch(/password|tokenVersion|\$2/i);
+      expect(res.body.user).toMatchObject({ name: 'Người Thử', email: 'b@test.local', role: 'user', lockedAt: null });
+      expect((await get('/api/auth/me', member)).status).toBe(401);
+      expect((await login('b@test.local', password)).status).toBe(401);
+      expect((await login('b@test.local', 'matkhau-moi-2')).status).toBe(200);
+      expect(Object.keys((await update(memberId, { password: 'ngan' }, admin)).body.errors)).toEqual(['password']);
+    });
+
+    test('đổi email → đăng nhập bằng email mới, vé đang dùng vẫn còn; email trùng hoặc sai → báo ở ô email', async () => {
+      const { admin, member, memberId } = await setup();
+      const res = await update(memberId, { email: ' Moi@Test.local ' }, admin);
+      expect(res.body.user.email).toBe('moi@test.local');
+      expect((await get('/api/auth/me', member)).status).toBe(200);
+      expect((await login('moi@test.local', password)).status).toBe(200);
+
+      const same = await update(memberId, { email: 'ADMIN@test.local' }, admin);
+      expect(same.status).toBe(400);
+      expect(same.body.errors).toEqual({ email: 'Email này đã có người dùng' });
+      expect(Object.keys((await update(memberId, { email: 'abc' }, admin)).body.errors)).toEqual(['email']);
+    });
+
+    test('sửa tên người đang bị khoá → vẫn bị khoá', async () => {
+      const { admin, memberId } = await setup();
+      const { lockedAt } = (await setLocked(memberId, true, admin)).body.user;
+      expect((await update(memberId, { name: 'Tên Khác' }, admin)).body.user).toMatchObject({
+        name: 'Tên Khác',
+        lockedAt,
+      });
+    });
+
+    test('email admin ghi trong .env → không đổi được, sửa ô khác thì được', async () => {
+      const { admin, adminId } = await setup();
+      const before = env.ADMIN_EMAIL;
+      env.ADMIN_EMAIL = 'admin@test.local';
+      try {
+        expect((await update(adminId, { email: 'khac@test.local' }, admin)).body.errors).toHaveProperty('email');
+        const res = await update(adminId, { email: 'admin@test.local', name: 'Sếp' }, admin);
+        expect(res.body.user.name).toBe('Sếp');
+      } finally {
+        env.ADMIN_EMAIL = before;
+      }
+    });
+
+    test('khoá hai lần → giữ ngày khoá đầu tiên', async () => {
+      const { admin, memberId } = await setup();
+      const first = await setLocked(memberId, true, admin);
+      const second = await setLocked(memberId, true, admin);
+      expect(second.body.user.lockedAt).toBe(first.body.user.lockedAt);
+    });
+
+    test('tự khoá mình → 400, người thường → 403, khách → 401, sai dữ liệu → 400, không có → 404', async () => {
+      const { admin, member, adminId, memberId } = await setup();
+      expect((await setLocked(adminId, true, admin)).body.errors).toHaveProperty('locked');
+      expect((await update(adminId, { password: 'matkhau-moi-2' }, admin)).body.errors).toHaveProperty('password');
+      expect((await setLocked(adminId, true, member)).status).toBe(403);
+      expect((await setLocked(adminId, true)).status).toBe(401);
+      expect((await setLocked(memberId, 'true', admin)).status).toBe(400);
+      expect((await setLocked(2_000_000_000, true, admin)).status).toBe(404);
+      expect((await get('/api/admin/users', admin)).status).toBe(200);
+    });
+
+    test('danh sách có số chuyến đi và trạng thái, không có thông tin riêng tư', async () => {
+      const { admin, memberId } = await setup();
+      await db.query(
+        `INSERT INTO trips (user_id, city_id, name, start_date, end_date, people)
+         SELECT $1, id, 'Chuyến thử', '2027-01-10', '2027-01-12', 2 FROM cities WHERE slug = 'da-nang'`,
+        [memberId],
+      );
+      const { users } = (await get('/api/admin/users', admin)).body;
+      expect(users.map((user: { tripCount: number }) => user.tripCount)).toEqual([1, 0]);
+      expect(Object.keys(users[0]).sort()).toEqual(
+        ['id', 'name', 'email', 'avatarUrl', 'role', 'createdAt', 'lockedAt', 'tripCount'].sort(),
+      );
     });
 
     test('vai trò lạ, mã sai → 400, tài khoản không có → 404', async () => {

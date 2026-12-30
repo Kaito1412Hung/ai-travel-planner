@@ -4,7 +4,7 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { UserTable } from "@/components/admin/UserTable";
 import { getCurrentUser, getUsers } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Quản lý tài khoản" };
+export const metadata: Metadata = { title: "Quản lý người dùng" };
 
 export default function UsersPage() {
   return (
@@ -19,10 +19,7 @@ async function Users() {
   const [me, users] = await Promise.all([getCurrentUser(), getUsers()]);
   return (
     <>
-      <AdminHeading
-        title="Quản lý tài khoản"
-        note="Xem ai mới đăng ký, cho hoặc gỡ quyền admin"
-      />
+      <AdminHeading title="Quản lý người dùng" />
       <UserTable users={users} myId={me?.id ?? 0} />
     </>
   );

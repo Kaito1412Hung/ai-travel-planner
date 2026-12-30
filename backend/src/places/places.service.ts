@@ -7,7 +7,8 @@ import { toSlug } from './slug.js';
 
 const SUMMARY_COLUMNS = `p.slug, p.name, c.slug AS city, c.name AS "cityName", p.type, p.note,
   p.photo, p.photo_by AS "photoBy", p.license, p.lat, p.lng`;
-const PLACE_COLUMNS = `${SUMMARY_COLUMNS}, p.best, p.stay, p.ticket, p.area, p.about`;
+const PLACE_COLUMNS = `${SUMMARY_COLUMNS}, p.best, p.stay, p.ticket, p.area, p.about, p.address,
+  coalesce(left(p.opens::text, 5), '') AS opens, coalesce(left(p.closes::text, 5), '') AS closes`;
 
 /** Database báo trùng tên trong cùng điểm đến (007_places_unique_name.sql) */
 const isSameName = (err: unknown) => (err as { constraint?: string }).constraint === 'places_city_name_idx';
@@ -85,8 +86,9 @@ export class PlacesService {
     for (let number = 0; ; number++) {
       const slug = number === 0 ? base : number === 1 ? longer : `${longer}-${number}`;
       const { rowCount } = await this.save(
-        `INSERT INTO places (slug, city_id, name, type, note, photo, photo_by, license, lat, lng, best, stay, ticket, area, about)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+        `INSERT INTO places (slug, city_id, name, type, note, photo, photo_by, license, lat, lng, best, stay, ticket, area, about,
+           address, opens, closes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
          ON CONFLICT (slug) DO NOTHING`,
         [slug, ...values],
       );
@@ -98,7 +100,8 @@ export class PlacesService {
   async update(slug: string, data: PlaceDto) {
     await this.save(
       `UPDATE places SET city_id = $2, name = $3, type = $4, note = $5, photo = $6, photo_by = $7, license = $8,
-         lat = $9, lng = $10, best = $11, stay = $12, ticket = $13, area = $14, about = $15, updated_at = now()
+         lat = $9, lng = $10, best = $11, stay = $12, ticket = $13, area = $14, about = $15,
+         address = $16, opens = $17, closes = $18, updated_at = now()
        WHERE slug = $1`,
       [slug, ...(await this.toValues(data))],
     );
@@ -115,8 +118,27 @@ export class PlacesService {
   private async toValues({ city, ...place }: PlaceDto) {
     const { rows } = await this.db.query<{ id: number }>('SELECT id FROM cities WHERE slug = $1', [city]);
     if (!rows[0]) throw fieldError('city', 'Không có điểm đến này');
-    const { name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about } = place;
-    return [rows[0].id, name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about];
+    const { name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about, address } = place;
+    // Giờ để trống thì lưu null
+    const hours = [place.opens || null, place.closes || null];
+    return [
+      rows[0].id,
+      name,
+      type,
+      note,
+      photo,
+      photoBy,
+      license,
+      lat,
+      lng,
+      best,
+      stay,
+      ticket,
+      area,
+      about,
+      address,
+      ...hours,
+    ];
   }
 
   private async save(sql: string, values: unknown[]) {

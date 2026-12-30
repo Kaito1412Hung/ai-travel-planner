@@ -14,12 +14,14 @@ export interface LatestTrip {
   id: number;
   userName: string;
   cityName: string;
+  /** null: điểm đến không còn địa điểm nào */
+  coverPhoto: string | null;
   startDate: string;
   endDate: string;
   people: number;
 }
 
-/** Số liệu cho trang Dashboard của admin, lấy từ nhiều bảng nên để riêng ở đây */
+/** Số liệu cho admin xem, lấy từ nhiều bảng nên để riêng ở đây */
 @Injectable()
 export class DashboardService {
   constructor(
@@ -46,14 +48,19 @@ export class DashboardService {
     return rows[0]!;
   }
 
-  /** Không lấy tên chuyến và ghi chú: đó là chữ riêng của người dùng, admin không cần xem */
-  private async findLatestTrips(limit: number) {
+  /**
+   * Chuyến mới tạo nhất, có userId thì chỉ của người đó.
+   * Không lấy tên chuyến và ghi chú: đó là chữ riêng của người dùng, admin không cần xem
+   */
+  async findLatestTrips(limit: number, userId?: number) {
     const { rows } = await this.db.query<LatestTrip>(
-      `SELECT t.id, u.name AS "userName", c.name AS "cityName", t.people,
+      `SELECT t.id, u.name AS "userName", c.name AS "cityName", cover.photo AS "coverPhoto", t.people,
               to_char(t.start_date, 'YYYY-MM-DD') AS "startDate", to_char(t.end_date, 'YYYY-MM-DD') AS "endDate"
        FROM trips t JOIN users u ON u.id = t.user_id JOIN cities c ON c.id = t.city_id
+       LEFT JOIN LATERAL (SELECT photo FROM places WHERE city_id = c.id ORDER BY id LIMIT 1) cover ON true
+       WHERE $2::int IS NULL OR t.user_id = $2
        ORDER BY t.id DESC LIMIT $1`,
-      [limit],
+      [limit, userId],
     );
     return rows;
   }

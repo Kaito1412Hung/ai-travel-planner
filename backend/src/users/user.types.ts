@@ -6,6 +6,13 @@ export interface Account {
   avatarUrl: string;
   role: 'user' | 'admin';
   createdAt: Date;
+  /** Bị khoá từ lúc nào, null là đang hoạt động */
+  lockedAt: Date | null;
+}
+
+/** Một dòng trong trang Người dùng của admin */
+export interface AccountWithTrips extends Account {
+  tripCount: number;
 }
 
 /** Thêm thông tin riêng tư, chỉ gửi cho chính người đó */

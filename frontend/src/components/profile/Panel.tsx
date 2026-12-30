@@ -31,7 +31,7 @@ export function Panel({
       <FormFooter
         form={form}
         button={button}
-        className="rounded-b-2xl border-t"
+        className="rounded-b-2xl border-t bg-field px-8 py-4.5"
       />
     </form>
   );

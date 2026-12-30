@@ -10,9 +10,9 @@ export class ApiError extends Error {
 
 const NO_CONNECTION = "Không kết nối được máy chủ, vui lòng thử lại sau";
 
-/** Gửi yêu cầu từ trình duyệt tới backend. Lỗi thì ném ApiError có câu báo tiếng Việt */
+/** Gọi backend từ trình duyệt. Lỗi thì ném ApiError có câu báo tiếng Việt */
 async function send<T>(
-  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<T> {
@@ -36,6 +36,7 @@ async function send<T>(
   return data as T;
 }
 
+export const apiGet = <T>(path: string) => send<T>("GET", path);
 export const apiPost = <T>(path: string, body?: unknown) =>
   send<T>("POST", path, body);
 export const apiPut = <T>(path: string, body: unknown) =>

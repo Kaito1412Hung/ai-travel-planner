@@ -42,6 +42,11 @@ export interface Place extends PlaceSummary {
   area: string;
   /** Các đoạn giới thiệu */
   about: string[];
+  /** Giờ dạng 07:30, chưa rõ thì cả hai trống. Mở cả ngày là 00:00 đến 24:00 */
+  opens: string;
+  closes: string;
+  /** Chưa có thì trống */
+  address: string;
 }
 
 export interface PlaceFilter {
@@ -138,6 +143,19 @@ export const photoCredit = ({ photoBy, license }: PlaceSummary) =>
   license
     ? `Ảnh: ${photoBy} / Wikimedia Commons (${license})`
     : `Ảnh: ${photoBy} / Unsplash`;
+
+/** "07:30" → "7:30" */
+export const shortTime = (time: string) => time.replace(/^0/, "");
+
+export const isAllDay = ({ opens, closes }: Pick<Place, "opens" | "closes">) =>
+  opens === "00:00" && closes === "24:00";
+
+/** "7:00 đến 17:30" hoặc "Cả ngày". Chưa rõ thì trống */
+export function openHours(place: Pick<Place, "opens" | "closes">) {
+  if (!place.opens) return "";
+  if (isAllDay(place)) return "Cả ngày";
+  return `${shortTime(place.opens)} đến ${shortTime(place.closes)}`;
+}
 
 export const typeName = (type: string) =>
   PLACE_TYPES.find(({ slug }) => slug === type)?.name ?? "";

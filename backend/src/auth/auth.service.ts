@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import type { User, UserWithSecrets } from '../users/user.types.js';
@@ -45,6 +51,8 @@ export class AuthService {
     // Sai email hay sai mật khẩu đều báo giống nhau, không cho biết email nào có thật
     if (!user?.passwordHash || !matched) throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     this.limiter.success(ip, data.email);
+    // Đúng mật khẩu rồi mới báo, để người lạ không dò được tài khoản nào bị khoá
+    if (user.lockedAt) throw new ForbiddenException('Tài khoản của bạn đã bị khoá');
     return this.openSession(user);
   }
 
@@ -67,7 +75,7 @@ export class AuthService {
     await this.users.increaseTokenVersion(userId);
   }
 
-  /** Đọc vé → trả người dùng, hoặc null nếu vé giả / hết hạn / đã bị huỷ */
+  /** Đọc vé → trả người dùng, hoặc null nếu vé giả / hết hạn / đã bị huỷ, hoặc tài khoản bị khoá */
   async verifyToken(token: string): Promise<User | null> {
     let payload: TokenPayload;
     try {
@@ -76,7 +84,7 @@ export class AuthService {
       return null;
     }
     const user = await this.users.findById(payload.sub);
-    return user && user.tokenVersion === payload.v ? toPublic(user) : null;
+    return user && !user.lockedAt && user.tokenVersion === payload.v ? toPublic(user) : null;
   }
 
   private async openSession(user: UserWithSecrets) {

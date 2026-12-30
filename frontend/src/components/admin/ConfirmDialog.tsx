@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-/** Hộp hỏi lại trước khi làm việc quan trọng. Mở bằng ref.current.showModal(), bấm Esc hoặc Thôi là đóng */
+/** Hộp hỏi lại trước khi làm việc quan trọng. Mở bằng ref.current.showModal(), bấm Esc hoặc Hủy là đóng */
 export function ConfirmDialog({
   ref,
   title,
@@ -38,9 +38,9 @@ export function ConfirmDialog({
         <button
           type="button"
           onClick={() => ref.current?.close()}
-          className="cursor-pointer rounded-xl px-4 py-2.5 font-semibold hover:bg-field"
+          className="btn-outline"
         >
-          Thôi
+          Hủy
         </button>
         <button
           type="button"

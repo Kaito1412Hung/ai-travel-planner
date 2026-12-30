@@ -75,7 +75,7 @@ export function AvatarPicker({ name, url }: { name: string; url: string }) {
           aria-label="Đổi ảnh đại diện"
           className="sr-only"
         />
-        <Avatar name={name} url={url} large />
+        <Avatar name={name} url={url} size="large" />
         <span className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-2 border-white bg-ink text-white transition-colors group-hover/avatar:bg-brand">
           <Camera size={17} aria-hidden />
         </span>

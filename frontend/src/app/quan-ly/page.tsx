@@ -24,10 +24,7 @@ async function Dashboard() {
   const { totals, latestUsers, latestTrips } = await getDashboard();
   return (
     <>
-      <AdminHeading
-        title="Tổng quan"
-        note="Số liệu chung và những gì mới có trên web"
-      />
+      <AdminHeading title="Tổng quan" />
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           icon={MapPinned}
@@ -45,7 +42,7 @@ async function Dashboard() {
         <StatTile
           icon={UsersRound}
           color="sky"
-          label="Tài khoản"
+          label="Người dùng"
           value={totals.users}
           href="/quan-ly/tai-khoan"
         />
@@ -58,7 +55,7 @@ async function Dashboard() {
       </ul>
 
       <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
-        <Panel title="Tài khoản mới đăng ký" href="/quan-ly/tai-khoan">
+        <Panel title="Người dùng mới đăng ký" href="/quan-ly/tai-khoan">
           {latestUsers.map(({ id, name, email, avatarUrl, createdAt }) => (
             <li key={id} className="flex items-center gap-3 px-6 py-3.5">
               <Avatar name={name} url={avatarUrl} />

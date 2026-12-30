@@ -38,7 +38,7 @@ function NavGroup({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wide uppercase transition-colors hover:text-white focus-visible:outline-white ${inside && !open ? "bg-brand text-white" : "text-white/80"}`}
+        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-3.5 text-xs font-semibold tracking-wide uppercase transition-colors hover:text-white focus-visible:outline-white ${inside && !open ? "bg-brand text-white" : "text-white/80"}`}
       >
         {label}
         <ChevronDown

@@ -37,4 +37,9 @@ export interface Place extends PlaceSummary {
   ticket: string;
   area: string;
   about: string[];
+  /** Giờ dạng 07:30, chưa rõ thì cả hai là chuỗi rỗng. Mở cả ngày là 00:00 đến 24:00 */
+  opens: string;
+  closes: string;
+  /** Chưa có thì là chuỗi rỗng */
+  address: string;
 }

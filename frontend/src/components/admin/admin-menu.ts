@@ -1,4 +1,5 @@
 import {
+  ClipboardCheck,
   LayoutDashboard,
   type LucideIcon,
   MapPinPlus,
@@ -13,10 +14,14 @@ const HOME = "/quan-ly";
 /** Các trang đứng riêng, luôn nằm trên cùng thanh bên */
 export const LINKS: AdminLink[] = [
   { href: HOME, label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/quan-ly/tai-khoan", label: "Tài khoản", icon: UsersRound },
+  {
+    href: "/quan-ly/duyet-dat-cho",
+    label: "Duyệt đặt chỗ",
+    icon: ClipboardCheck,
+  },
 ];
 
-/** Chức năng có từ 2 trang trở lên thì thành một nhóm, bấm tên nhóm để sổ ra */
+/** Các nhóm, bấm tên nhóm để sổ ra */
 export const GROUPS: { label: string; pages: AdminLink[] }[] = [
   {
     label: "Địa điểm",
@@ -27,6 +32,12 @@ export const GROUPS: { label: string; pages: AdminLink[] }[] = [
         label: "Thêm địa điểm",
         icon: MapPinPlus,
       },
+    ],
+  },
+  {
+    label: "Cài đặt",
+    pages: [
+      { href: "/quan-ly/tai-khoan", label: "Người dùng", icon: UsersRound },
     ],
   },
 ];

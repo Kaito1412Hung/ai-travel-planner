@@ -1,13 +1,9 @@
 import { ShieldCheck } from "lucide-react";
-import Image from "next/image";
 import { dateText } from "@/lib/date-text";
-import { photoUrl } from "@/lib/places";
 import type { User } from "@/lib/session";
 import { AvatarPicker } from "./AvatarPicker";
+import { Cover } from "./Cover";
 import { ProfileNav } from "./ProfileNav";
-
-/** Hồ Tuyền Lâm, Đà Lạt */
-const COVER = "1556161650-55f8bf3b5609";
 
 /** Đã điền bao nhiêu phần trăm hồ sơ */
 function percentDone(user: User) {
@@ -30,14 +26,7 @@ export function ProfileSidebar({ user }: { user: User }) {
   return (
     <aside className="overflow-hidden rounded-2xl border border-line bg-white lg:sticky lg:top-25">
       <div className="relative h-24 bg-ink">
-        <Image
-          src={photoUrl(COVER)}
-          alt=""
-          fill
-          preload
-          sizes="320px"
-          className="object-cover"
-        />
+        <Cover sizes="320px" />
       </div>
       <div className="relative -mt-14 px-6 pb-6 text-center">
         <AvatarPicker name={user.name} url={user.avatarUrl} />

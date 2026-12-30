@@ -14,6 +14,12 @@ export interface Trip {
   note: string;
 }
 
+/** Chuyến đi admin xem được: không có tên chuyến và ghi chú vì là chữ riêng của người dùng */
+export type LatestTrip = Pick<
+  Trip,
+  "id" | "cityName" | "coverPhoto" | "startDate" | "endDate" | "people"
+>;
+
 /** Khớp với giới hạn ở backend (trips.schema.ts) */
 export const MAX_PEOPLE = 50;
 export const MAX_DAYS = 30;

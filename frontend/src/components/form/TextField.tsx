@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, type LucideIcon, WandSparkles } from "lucide-react";
 import { type InputHTMLAttributes, useState } from "react";
 import { FIELD, Field, fieldBorder } from "./Field";
 
@@ -9,6 +9,10 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
   error?: string;
+  /** Icon đứng đầu ô */
+  icon?: LucideIcon;
+  /** Có thì ô mật khẩu thêm nút Tạo giúp. Bấm xong mật khẩu hiện ra cho đọc */
+  onGenerate?: () => void;
 }
 
 /** Ô nhập một dòng. type="password" thì có thêm nút hiện / ẩn */
@@ -17,6 +21,8 @@ export function TextField({
   label,
   hint,
   error,
+  icon: Icon,
+  onGenerate,
   type = "text",
   ...input
 }: TextFieldProps) {
@@ -26,15 +32,35 @@ export function TextField({
   return (
     <Field name={name} label={label} hint={hint} error={error}>
       <div className="relative">
+        {Icon && (
+          <Icon
+            size={18}
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-brand"
+          />
+        )}
         <input
           id={name}
           name={name}
           type={isPassword && visible ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${name}-note` : undefined}
-          className={`${FIELD} ${fieldBorder(error)} ${isPassword ? "pr-13" : ""}`}
+          className={`${FIELD} ${fieldBorder(error)} ${isPassword ? (onGenerate ? "pr-40" : "pr-13") : ""} ${Icon ? "pl-12" : ""}`}
           {...input}
         />
+        {onGenerate && (
+          <button
+            type="button"
+            onClick={() => {
+              onGenerate();
+              setVisible(true);
+            }}
+            className="absolute top-1/2 right-13 flex -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 py-1 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+          >
+            <WandSparkles size={14} aria-hidden />
+            Tạo giúp
+          </button>
+        )}
         {isPassword && (
           <button
             type="button"

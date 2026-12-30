@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { fieldError } from '../common/field-error.js';
 import { DatabaseService } from '../database/database.service.js';
-import type { Account, User, UserWithSecrets } from './user.types.js';
+import type { Account, AccountWithTrips, User, UserWithSecrets } from './user.types.js';
 
-const ACCOUNT_COLUMNS = `id, name, email, avatar_url AS "avatarUrl", role, created_at AS "createdAt"`;
+const ACCOUNT_COLUMNS = `id, name, email, avatar_url AS "avatarUrl", role, created_at AS "createdAt",
+  locked_at AS "lockedAt"`;
 // Lấy ngày sinh ra dạng chữ: để kiểu Date thì lệch múi giờ có thể thành hôm trước
 const USER_COLUMNS = `${ACCOUNT_COLUMNS}, phone, to_char(birthday, 'YYYY-MM-DD') AS birthday,
   gender, city, bio, interests, pace, budget, diet`;
@@ -30,13 +32,38 @@ export class UsersService {
     return rows;
   }
 
-  /** Trả null nếu không có tài khoản này */
-  async setRole(id: number, role: User['role']) {
-    const { rows } = await this.db.query<Account>(
-      `UPDATE users SET role = $2 WHERE id = $1 RETURNING ${ACCOUNT_COLUMNS}`,
-      [id, role],
+  /** Như trên, kèm số chuyến đi của từng người */
+  async findLatestWithTrips(limit: number) {
+    const { rows } = await this.db.query<AccountWithTrips>(
+      `SELECT ${ACCOUNT_COLUMNS}, (SELECT count(*)::int FROM trips WHERE user_id = users.id) AS "tripCount"
+       FROM users ORDER BY id DESC LIMIT $1`,
+      [limit],
     );
-    return rows[0] ?? null;
+    return rows;
+  }
+
+  /**
+   * Admin sửa tài khoản, ô nào không gửi (undefined) thì giữ nguyên. Trả null nếu không có tài khoản này.
+   * Khoá hoặc đổi mật khẩu thì huỷ mọi vé cũ. Khoá lần nữa vẫn giữ ngày khoá đầu tiên.
+   */
+  async updateAccount(
+    id: number,
+    data: Partial<Pick<UserWithSecrets, 'name' | 'email' | 'role' | 'passwordHash'> & { locked: boolean }>,
+  ) {
+    try {
+      const { rows } = await this.db.query<Account>(
+        `UPDATE users SET name = COALESCE($2, name), email = COALESCE($3, email), role = COALESCE($4, role),
+           password_hash = COALESCE($5, password_hash),
+           locked_at = CASE WHEN $6::boolean IS NULL THEN locked_at WHEN $6 THEN COALESCE(locked_at, now()) END,
+           token_version = token_version + CASE WHEN $6 OR $5 IS NOT NULL THEN 1 ELSE 0 END
+         WHERE id = $1 RETURNING ${ACCOUNT_COLUMNS}`,
+        [id, data.name, data.email, data.role, data.passwordHash, data.locked],
+      );
+      return rows[0] ?? null;
+    } catch (err) {
+      if ((err as { constraint?: string }).constraint !== 'users_email_key') throw err;
+      throw fieldError('email', 'Email này đã có người dùng');
+    }
   }
 
   async updateProfile(id: number, data: Pick<User, 'name' | 'gender' | 'birthday' | 'city' | 'bio' | 'phone'>) {

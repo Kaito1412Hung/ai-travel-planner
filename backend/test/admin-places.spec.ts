@@ -20,6 +20,9 @@ const PLACE = {
   ticket: 'Miễn phí',
   area: 'Bờ sông Hàn',
   about: ['Đoạn một.', 'Đoạn hai.'],
+  opens: '07:00',
+  closes: '17:30',
+  address: '1 Đường Thử, Hải Châu',
 };
 const COMMONS_PHOTO = 'commons/a/ab/Ảnh thử (1).jpg';
 
@@ -104,6 +107,9 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
       ticket: '50.000đ',
       area: 'Ngoại ô',
       about: ['Bài mới.'],
+      opens: '00:00',
+      closes: '24:00',
+      address: 'Số 2 Đường Mới',
     };
     const res = await edit('cho-thu-nghiem', change);
     expect(res.status).toBe(200);
@@ -184,7 +190,7 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
     expect(res.status).toBe(400);
     expect(Object.keys(res.body.errors).sort()).toEqual(
       Object.keys(PLACE)
-        .filter((key) => key !== 'license')
+        .filter((key) => !['license', 'opens', 'closes', 'address'].includes(key))
         .sort(),
     );
   });
@@ -200,6 +206,13 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
     ['lng', 2.35],
     ['about', ['a'.repeat(1001)]],
     ['about', 'không phải danh sách'],
+    ['opens', '7h sáng'],
+    ['opens', '24:00'],
+    ['closes', '25:00'],
+    ['closes', '07:00'], // trùng giờ mở
+    ['closes', ''],
+    ['opens', ''],
+    ['address', 'a'.repeat(201)],
   ])('ô %s sai → báo đúng ô đó', async (field, value) => {
     const res = await add({ [field]: value });
     expect(res.status).toBe(400);
@@ -209,6 +222,21 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
   test('ảnh Commons thiếu giấy phép → báo lỗi, ảnh Unsplash thì không lưu giấy phép', async () => {
     expect((await add({ photo: COMMONS_PHOTO })).body.errors).toHaveProperty('license');
     expect((await add({ license: 'CC BY 4.0' })).body.place.license).toBe('');
+  });
+
+  test('giờ mở cửa và địa chỉ không bắt buộc, sửa thành để trống cũng được', async () => {
+    const empty = { opens: '', closes: '', address: '' };
+    const { opens: _, closes: __, address: ___, ...required } = PLACE;
+    const res = await http().post('/api/admin/places').set('Cookie', admin).send(required);
+    expect(res.status).toBe(201);
+    expect(res.body.place).toMatchObject(empty);
+    expect((await edit('cho-thu-nghiem')).body.place).toMatchObject({ opens: '07:00', closes: '17:30' });
+    expect((await edit('cho-thu-nghiem', empty)).body.place).toMatchObject(empty);
+  });
+
+  test('chợ đêm đóng cửa sau nửa đêm: giờ đóng nhỏ hơn giờ mở vẫn được', async () => {
+    const { body } = await add({ opens: '18:00', closes: '01:00' });
+    expect(body.place).toMatchObject({ opens: '18:00', closes: '01:00' });
   });
 
   test('dọn khoảng trắng, đoạn trống và ký tự database không nhận', async () => {
