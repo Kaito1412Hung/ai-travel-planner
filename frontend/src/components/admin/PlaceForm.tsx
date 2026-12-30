@@ -8,7 +8,6 @@ import {
   MapPin,
   TicketCheck,
 } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field } from "@/components/form/Field";
@@ -17,18 +16,12 @@ import { Select } from "@/components/form/Select";
 import { TextArea } from "@/components/form/TextArea";
 import { TextField } from "@/components/form/TextField";
 import { PlaceMap } from "@/components/place/PlaceMap";
-import { apiPost, apiPut } from "@/lib/api";
-import {
-  type City,
-  needsLicense,
-  PLACE_TYPES,
-  type Place,
-  photoCode,
-  photoUrl,
-} from "@/lib/places";
+import { ApiError, apiPost, apiPut } from "@/lib/api";
+import { type City, needsLicense, PLACE_TYPES, type Place } from "@/lib/places";
 import { useApiForm } from "@/lib/use-api-form";
 import { HoursField, readHours } from "./HoursField";
 import { ICON_COLORS, type IconColor } from "./icon-colors";
+import { PhotoField } from "./PhotoField";
 
 const TYPES = PLACE_TYPES.map(({ slug, name }) => ({
   value: slug,
@@ -44,11 +37,6 @@ function parsePosition(text: string) {
 const inVietnam = ({ lat, lng }: { lat: number; lng: number }) =>
   lat >= 6 && lat <= 24 && lng >= 102 && lng <= 118;
 
-/** Hàng có ảnh hoặc bản đồ xem thử bên trái, các ô nhập bên phải */
-const WITH_PREVIEW = "grid items-start gap-7 lg:grid-cols-[21rem_1fr]";
-const EMPTY_PREVIEW =
-  "grid aspect-3/2 place-items-center rounded-xl bg-field px-6 text-center text-sm text-balance";
-
 /** Form dùng chung cho thêm và sửa, xếp dọc 5 khung. Có place là đang sửa */
 export function PlaceForm({
   place,
@@ -58,20 +46,20 @@ export function PlaceForm({
   cities: Pick<City, "slug" | "name">[];
 }) {
   const router = useRouter();
-  const [photoLink, setPhotoLink] = useState(
-    place ? photoUrl(place.photo) : "",
-  );
+  const [photo, setPhoto] = useState(place?.photo ?? "");
+  const [photoPending, setPhotoPending] = useState(false);
   const [positionText, setPositionText] = useState(
     place ? `${place.lat}, ${place.lng}` : "",
   );
-  const photo = photoCode(photoLink);
   const position = parsePosition(positionText);
 
   const form = useApiForm(async ({ about, ...values }) => {
+    if (photoPending)
+      throw new ApiError("", { photo: "Đang lấy ảnh, chờ một chút rồi lưu" });
     const data = {
       ...values,
       ...readHours(values as Record<string, string>),
-      photo: photo || photoLink, // không nhận ra thì gửi nguyên để backend báo lỗi
+      photo,
       about: String(about).split("\n"),
       lat: position?.lat,
       lng: position?.lng,
@@ -144,40 +132,35 @@ export function PlaceForm({
       </Section>
 
       <Section icon={ImageIcon} color="sky" title="Ảnh">
-        <div className={WITH_PREVIEW}>
-          <PhotoPreview key={photo} photo={photo} />
-          <div className="space-y-6">
+        <PhotoField
+          photo={photo}
+          onChange={(added) => {
+            setPhoto(added);
+            form.clearErrors("photo");
+          }}
+          onPending={setPhotoPending}
+          error={errors.photo}
+        >
+          <TextField
+            name="photoBy"
+            label="Người chụp"
+            maxLength={100}
+            defaultValue={place?.photoBy}
+            hint="Không rõ ai chụp thì ghi tên trang web lấy ảnh"
+            error={errors.photoBy}
+          />
+          {needsLicense(photo) && (
             <TextField
-              name="photo"
-              label="Địa chỉ ảnh"
-              placeholder="https://images.unsplash.com/photo-..."
-              value={photoLink}
-              onChange={(event) => setPhotoLink(event.target.value)}
-              hint="Mở ảnh trên Unsplash hoặc Wikimedia Commons, bấm chuột phải vào ảnh, chọn Sao chép địa chỉ hình ảnh"
-              error={errors.photo}
+              name="license"
+              label="Giấy phép"
+              placeholder="CC BY-SA 4.0"
+              maxLength={50}
+              defaultValue={place?.license}
+              hint="Ghi ngay dưới ảnh trên Wikimedia Commons"
+              error={errors.license}
             />
-            <div className="grid gap-x-5 gap-y-6 md:grid-cols-2">
-              <TextField
-                name="photoBy"
-                label="Người chụp"
-                maxLength={100}
-                defaultValue={place?.photoBy}
-                error={errors.photoBy}
-              />
-              {needsLicense(photo) && (
-                <TextField
-                  name="license"
-                  label="Giấy phép"
-                  placeholder="CC BY-SA 4.0"
-                  maxLength={50}
-                  defaultValue={place?.license}
-                  hint="Ghi ngay dưới ảnh trên Wikimedia Commons"
-                  error={errors.license}
-                />
-              )}
-            </div>
-          </div>
-        </div>
+          )}
+        </PhotoField>
       </Section>
 
       <Section icon={BookOpenText} color="accent" title="Bài giới thiệu">
@@ -228,14 +211,14 @@ export function PlaceForm({
       </Section>
 
       <Section icon={MapPin} color="red" title="Vị trí">
-        <div className={WITH_PREVIEW}>
+        <div className="grid items-start gap-7 lg:grid-cols-[21rem_1fr]">
           {position && inVietnam(position) ? (
             <PlaceMap
               place={{ name: place?.name ?? "địa điểm mới", ...position }}
               className="aspect-3/2"
             />
           ) : (
-            <p className={EMPTY_PREVIEW}>
+            <p className="grid aspect-3/2 place-items-center rounded-xl bg-field px-6 text-center text-sm text-balance">
               Dán toạ độ vào ô bên cạnh, bản đồ sẽ hiện ở đây
             </p>
           )}
@@ -308,31 +291,5 @@ function Section({
       </h2>
       {children}
     </section>
-  );
-}
-
-/** Tải thử cỡ lớn nhất web dùng, để biết ảnh có đủ nét cho trang chi tiết không */
-function PhotoPreview({ photo }: { photo: string }) {
-  const [broken, setBroken] = useState(false);
-  return (
-    <div className={`relative overflow-hidden ${EMPTY_PREVIEW}`}>
-      {!photo ? (
-        <p>Dán địa chỉ vào ô bên cạnh, ảnh sẽ hiện ở đây</p>
-      ) : broken ? (
-        <p className="text-danger">
-          Không tải được ảnh này. Kiểm tra lại địa chỉ, ảnh Wikimedia phải rộng
-          ít nhất 1920px.
-        </p>
-      ) : (
-        <Image
-          src={photoUrl(photo, true)}
-          alt="Ảnh đang chọn"
-          fill
-          sizes="400px"
-          onError={() => setBroken(true)}
-          className="object-cover"
-        />
-      )}
-    </div>
   );
 }

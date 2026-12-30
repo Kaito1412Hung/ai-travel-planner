@@ -201,6 +201,9 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
     ['type', 'quan-an'],
     ['photo', 'https://example.com/anh.jpg'],
     ['photo', '../../anh.jpg'],
+    ['photo', 'upload/abc'],
+    ['photo', 'UPLOAD/1'],
+    ['photo', 'upload/999999999'], // đúng dạng nhưng không có ảnh này
     ['lat', 48.85],
     ['lat', '16.06'],
     ['lng', 2.35],
@@ -257,6 +260,57 @@ describe('Admin thêm, sửa, xoá địa điểm /api/admin/places', () => {
       expect(cityName).toBeTruthy();
       expect(placeSchema.parse(place)).toEqual(place);
     }
+  });
+
+  describe('ảnh tải từ máy', () => {
+    const jpeg = (last: number) => Buffer.from([0xff, 0xd8, 0xff, last]);
+    const upload = (image: Buffer, cookie = admin) =>
+      http().post('/api/admin/place-photos').set('Cookie', cookie).attach('image', image, 'anh.jpg');
+    const view = (photo: string) => http().get(`/api/place-photos/${photo.split('/')[1]}`);
+    afterEach(() => db.query('DELETE FROM place_photos'));
+
+    test('tải lên → dùng được cho địa điểm, khách xem được đúng ảnh đó', async () => {
+      const res = await upload(jpeg(1));
+      expect(res.status).toBe(201);
+      const { photo } = res.body as { photo: string };
+      expect(photo).toMatch(/^upload\/\d+$/);
+      expect((await add({ photo, license: 'CC BY 4.0' })).body.place).toMatchObject({ photo, license: '' });
+
+      const image = await view(photo);
+      expect(image.headers).toMatchObject({ 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff' });
+      expect(image.body).toEqual(jpeg(1));
+    });
+
+    test('chưa đăng nhập, người thường, file không phải ảnh, file quá nặng → không lưu gì', async () => {
+      expect((await upload(jpeg(1), '')).status).toBe(401);
+      expect((await upload(jpeg(1), member)).status).toBe(403);
+      expect((await upload(Buffer.from('<script>'))).status).toBe(400);
+      expect((await http().post('/api/admin/place-photos').set('Cookie', admin)).status).toBe(400);
+      expect((await upload(Buffer.concat([jpeg(1), Buffer.alloc(4 * 1024 * 1024)]))).status).toBe(413);
+      expect((await db.query('SELECT 1 FROM place_photos')).rowCount).toBe(0);
+      expect((await http().get('/api/place-photos/1')).status).toBe(404);
+      expect((await http().get('/api/place-photos/abc')).status).toBe(400);
+    });
+
+    test('lấy ảnh từ link: chỉ admin, link sai hoặc trỏ vào trong máy thì báo lỗi', async () => {
+      const fromLink = (link: string, cookie = admin) =>
+        http().post('/api/admin/place-photos/from-link').set('Cookie', cookie).send({ link });
+      expect((await fromLink('https://example.com/a.jpg', '')).status).toBe(401);
+      expect((await fromLink('https://example.com/a.jpg', member)).status).toBe(403);
+      for (const link of ['không phải link', 'file:///etc/passwd', 'http://127.0.0.1:4001/api/health'])
+        expect((await fromLink(link)).status).toBe(400);
+    });
+
+    test('ảnh cũ không địa điểm nào dùng thì tự dọn, ảnh đang dùng và ảnh mới thì giữ', async () => {
+      const [used, unused] = [(await upload(jpeg(1))).body.photo, (await upload(jpeg(2))).body.photo];
+      await add({ photo: used });
+      await db.query(`UPDATE place_photos SET created_at = now() - interval '2 days'`);
+      const fresh = (await upload(jpeg(3))).body.photo;
+      await upload(jpeg(4));
+      expect((await view(used)).status).toBe(200);
+      expect((await view(unused)).status).toBe(404);
+      expect((await view(fresh)).status).toBe(200);
+    });
   });
 
   test('danh sách điểm đến cho form có cả nơi chưa có địa điểm', async () => {

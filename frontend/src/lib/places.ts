@@ -23,7 +23,7 @@ export interface PlaceSummary {
   /** slug của loại trong PLACE_TYPES */
   type: string;
   note: string;
-  /** Mã ảnh trên Unsplash, hoặc "commons/..." là ảnh trên Wikimedia Commons */
+  /** Mã ảnh trên Unsplash, "commons/..." là ảnh trên Wikimedia Commons, "upload/12" là ảnh admin tải lên */
   photo: string;
   photoBy: string;
   /** Giấy phép của ảnh, chỉ ảnh Commons mới có */
@@ -98,12 +98,18 @@ export const BEACHES = [
 ];
 
 const COMMONS = "commons/";
+const UPLOAD = "upload/";
+
+/** Ảnh admin tải lên, nằm trong database của mình */
+export const isUploaded = (photo: string) => photo.startsWith(UPLOAD);
 
 /**
  * Địa chỉ ảnh. wide: ảnh tràn hết màn hình, cần nét hơn. Commons chỉ có sẵn vài cỡ, 1280 và 1920 là hai trong số đó.
  * next.config.ts chỉ cho phép đúng các dạng địa chỉ này, đổi thì phải đổi cả hai chỗ
  */
 export function photoUrl(photo: string, wide = false) {
+  if (isUploaded(photo))
+    return `/api/place-photos/${photo.slice(UPLOAD.length)}`; // một cỡ 1920px dùng cho cả hai
   if (photo.startsWith(COMMONS)) {
     const path = photo.slice(COMMONS.length).split("/").map(encodeURIComponent);
     return `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path.join("/")}/${wide ? 1920 : 1280}px-${path.at(-1)}`;
@@ -116,7 +122,7 @@ const UNSPLASH_LINK =
 const COMMONS_LINK =
   /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)/;
 
-/** Ngược với photoUrl(): đổi địa chỉ ảnh admin dán vào thành mã để lưu. Không phải ảnh của hai nơi này thì trả "" */
+/** Ngược với photoUrl(): đổi địa chỉ ảnh admin dán vào thành mã để lưu. Không phải ảnh của hai nơi này thì trả "", phải tải về web mình (PhotoField) */
 export function photoCode(link: string) {
   const unsplash = UNSPLASH_LINK.exec(link.trim());
   if (unsplash) return unsplash[1];
@@ -129,7 +135,14 @@ export function photoCode(link: string) {
   }
 }
 
-/** Ảnh Commons phải ghi giấy phép, ảnh Unsplash thì không */
+/** Chép link từ trang xem ảnh của Google (google.com/imgres?imgurl=...) thì lấy link ảnh thật nằm bên trong */
+export function realPhotoLink(text: string) {
+  const link = text.trim();
+  if (!/^https:\/\/www\.google\.[a-z.]+\/imgres\?/.test(link)) return link;
+  return new URL(link).searchParams.get("imgurl") ?? link;
+}
+
+/** Ảnh Commons phải ghi giấy phép, ảnh khác thì không */
 export const needsLicense = (photo: string) => photo.startsWith(COMMONS);
 
 /** Trang gốc của ảnh Commons, có tên người chụp và giấy phép. Ảnh Unsplash thì không có */
@@ -139,10 +152,12 @@ export const commonsPage = ({ photo }: PlaceSummary) =>
     : undefined;
 
 /** Dòng ghi nguồn khi rê chuột vào ảnh */
-export const photoCredit = ({ photoBy, license }: PlaceSummary) =>
-  license
+export function photoCredit({ photo, photoBy, license }: PlaceSummary) {
+  if (isUploaded(photo)) return `Ảnh: ${photoBy}`;
+  return license
     ? `Ảnh: ${photoBy} / Wikimedia Commons (${license})`
     : `Ảnh: ${photoBy} / Unsplash`;
+}
 
 /** "07:30" → "7:30" */
 export const shortTime = (time: string) => time.replace(/^0/, "");

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { fieldError } from '../common/field-error.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { City, Place, PlaceSummary } from './place.types.js';
+import { PlacePhotosService, UPLOAD } from './place-photos.service.js';
 import type { PlaceDto, PlaceFilter } from './places.schema.js';
 import { toSlug } from './slug.js';
 
@@ -16,7 +17,10 @@ const isSameName = (err: unknown) => (err as { constraint?: string }).constraint
 /** Mọi câu SQL về bảng cities và places nằm ở đây */
 @Injectable()
 export class PlacesService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly photos: PlacePhotosService,
+  ) {}
 
   /** Các điểm đến đang có địa điểm. Nơi chưa có địa điểm nào thì không hiện cho khách */
   async findCities() {
@@ -119,6 +123,8 @@ export class PlacesService {
     const { rows } = await this.db.query<{ id: number }>('SELECT id FROM cities WHERE slug = $1', [city]);
     if (!rows[0]) throw fieldError('city', 'Không có điểm đến này');
     const { name, type, note, photo, photoBy, license, lat, lng, best, stay, ticket, area, about, address } = place;
+    if (photo.startsWith(UPLOAD) && !(await this.photos.exists(photo)))
+      throw fieldError('photo', 'Ảnh này không còn, hãy chọn lại');
     // Giờ để trống thì lưu null
     const hours = [place.opens || null, place.closes || null];
     return [

@@ -35,6 +35,8 @@ const time = (pattern: RegExp) => z.string('Giờ chưa đúng').regex(pattern, 
 
 const COMMONS = 'commons/';
 const PHOTO = /^(\d{10,13}-[0-9a-f]{12}|commons\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png))$/i;
+/** Ảnh tải từ máy, mã do place-photos.controller.ts trả về */
+const UPLOADED = /^upload\/[1-9]\d{0,8}$/;
 
 /** Dữ liệu admin gửi lên khi thêm hoặc sửa một địa điểm */
 export const placeSchema = z
@@ -43,7 +45,10 @@ export const placeSchema = z
     city: z.string('Vui lòng chọn điểm đến').min(1, 'Vui lòng chọn điểm đến').max(60, 'Không có điểm đến này'),
     type: z.enum(PLACE_TYPES, 'Vui lòng chọn loại'),
     note: text('câu mô tả ngắn', 150),
-    photo: text('địa chỉ ảnh', 300).regex(PHOTO, 'Chỉ nhận địa chỉ ảnh của Unsplash hoặc Wikimedia Commons'),
+    photo: text('địa chỉ ảnh hoặc chọn ảnh từ máy', 300).refine(
+      (photo) => PHOTO.test(photo) || UPLOADED.test(photo),
+      'Chỉ nhận ảnh tải từ máy, hoặc địa chỉ ảnh của Unsplash, Wikimedia Commons',
+    ),
     photoBy: text('tên người chụp', 100),
     license: z.string('Giấy phép chưa đúng').overwrite(cleanText).max(50, 'Tối đa 50 ký tự').default(''),
     lat: coordinate(6, 24),
@@ -72,8 +77,16 @@ export const placeSchema = z
     path: ['closes'],
     message: 'Giờ đóng cửa phải khác giờ mở cửa',
   })
-  // Ảnh Unsplash dùng chung một giấy phép nên không lưu
+  // Chỉ ảnh Commons cần giấy phép: Unsplash dùng chung một giấy phép, ảnh tải từ máy là của mình
   .transform((place) => ({ ...place, license: place.photo.startsWith(COMMONS) ? place.license : '' }));
 
+/** Địa chỉ ảnh admin dán vào */
+export const photoLinkSchema = z.object({
+  link: z
+    .url({ protocol: /^https?$/, error: 'Địa chỉ ảnh phải bắt đầu bằng https://' })
+    .max(4000, 'Địa chỉ ảnh dài quá'),
+});
+
+export type PhotoLinkDto = z.infer<typeof photoLinkSchema>;
 export type PlaceFilter = z.infer<typeof placeFilterSchema>;
 export type PlaceDto = z.infer<typeof placeSchema>;

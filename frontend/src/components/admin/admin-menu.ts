@@ -1,6 +1,7 @@
 import {
   ClipboardCheck,
   LayoutDashboard,
+  LayoutList,
   type LucideIcon,
   MapPinPlus,
   MapPinned,
@@ -38,6 +39,7 @@ export const GROUPS: { label: string; pages: AdminLink[] }[] = [
     label: "Cài đặt",
     pages: [
       { href: "/quan-ly/tai-khoan", label: "Người dùng", icon: UsersRound },
+      { href: "/quan-ly/danh-muc", label: "Danh mục", icon: LayoutList },
     ],
   },
 ];
