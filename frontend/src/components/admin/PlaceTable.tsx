@@ -8,8 +8,9 @@ import { useRef, useState } from "react";
 import { apiDelete } from "@/lib/api";
 import { type PlaceSummary, photoUrl, placeHref, typeName } from "@/lib/places";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { RowMenu } from "./RowMenu";
 
-/** Bảng địa điểm, footer là phần chuyển trang. Bấm tên hoặc nút Sửa là mở form, nút Xoá thì hỏi lại trước */
+/** Bảng địa điểm, footer là phần chuyển trang. Bấm tên là mở form sửa, nút ba chấm có Sửa, Xem, Xoá (Xoá thì hỏi lại trước) */
 export function PlaceTable({
   places,
   footer,
@@ -74,8 +75,8 @@ export function PlaceTable({
                       {title}
                     </th>
                   ))}
-                  <th className="px-5 py-3">
-                    <span className="sr-only">Việc cần làm</span>
+                  <th className="px-5 py-3 text-right font-semibold">
+                    Thao tác
                   </th>
                 </tr>
               </thead>
@@ -118,33 +119,27 @@ export function PlaceTable({
                         </span>
                       </td>
                       <td className="px-5 py-3">
-                        <div className="flex justify-end gap-5 font-semibold whitespace-nowrap text-brand">
-                          <Link
-                            href={editHref}
-                            aria-label={`Sửa ${place.name}`}
-                            className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-                          >
-                            <Pencil size={16} aria-hidden />
+                        <RowMenu
+                          id={`viec-${place.slug}`}
+                          label={`Sửa, xem hoặc xoá ${place.name}`}
+                        >
+                          <Link href={editHref}>
+                            <Pencil size={19} aria-hidden />
                             Sửa
                           </Link>
-                          <Link
-                            href={placeHref(place)}
-                            aria-label={`Xem ${place.name} trên web`}
-                            className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-                          >
-                            <ExternalLink size={16} aria-hidden />
+                          <Link href={placeHref(place)}>
+                            <ExternalLink size={19} aria-hidden />
                             Xem
                           </Link>
                           <button
                             type="button"
                             onClick={() => ask(place)}
-                            aria-label={`Xoá ${place.name}`}
-                            className="flex cursor-pointer items-center gap-1.5 text-danger underline-offset-4 hover:underline"
+                            className="text-danger"
                           >
-                            <Trash2 size={16} aria-hidden />
+                            <Trash2 size={19} aria-hidden />
                             Xoá
                           </button>
-                        </div>
+                        </RowMenu>
                       </td>
                     </tr>
                   );
