@@ -1,6 +1,7 @@
-import { Luggage, MapPinned, UsersRound } from "lucide-react";
+import { Luggage, MapPinned, TreePalm, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminHeading } from "@/components/admin/AdminHeading";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { StatTile } from "@/components/admin/StatTile";
 import { Avatar } from "@/components/Avatar";
@@ -8,7 +9,7 @@ import { dateText } from "@/lib/date-text";
 import { getDashboard } from "@/lib/session";
 import { tripDates } from "@/lib/trips";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Tổng quan" };
 
 export default function DashboardPage() {
   return (
@@ -18,41 +19,45 @@ export default function DashboardPage() {
   );
 }
 
-const newNote = (count: number) =>
-  count > 0
-    ? `${count} mới trong 7 ngày qua`
-    : "Không có thêm trong 7 ngày qua";
-
 /** Tách riêng để chỉ chạy khi AdminPage đã cho vào */
 async function Dashboard() {
   const { totals, latestUsers, latestTrips } = await getDashboard();
   return (
     <>
-      <h1 className="pt-10 text-3xl">Dashboard</h1>
-      <ul className="mt-6 grid gap-5 md:grid-cols-3">
+      <AdminHeading
+        title="Tổng quan"
+        note="Số liệu chung và những gì mới có trên web"
+      />
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           icon={MapPinned}
+          color="brand"
           label="Địa điểm"
           value={totals.places}
-          note={`Ở ${totals.cities} điểm đến`}
           href="/quan-ly/dia-diem"
         />
         <StatTile
+          icon={TreePalm}
+          color="accent"
+          label="Điểm đến"
+          value={totals.cities}
+        />
+        <StatTile
           icon={UsersRound}
+          color="sky"
           label="Tài khoản"
           value={totals.users}
-          note={newNote(totals.newUsers)}
           href="/quan-ly/tai-khoan"
         />
         <StatTile
           icon={Luggage}
+          color="violet"
           label="Chuyến đi"
           value={totals.trips}
-          note={newNote(totals.newTrips)}
         />
       </ul>
 
-      <div className="mt-6 grid items-start gap-5 md:grid-cols-2">
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
         <Panel title="Tài khoản mới đăng ký" href="/quan-ly/tai-khoan">
           {latestUsers.map(({ id, name, email, avatarUrl, createdAt }) => (
             <li key={id} className="flex items-center gap-3 px-6 py-3.5">

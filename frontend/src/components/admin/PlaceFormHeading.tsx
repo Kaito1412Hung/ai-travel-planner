@@ -12,7 +12,7 @@ export function PlaceFormHeading({ children }: { children: string }) {
         <ArrowLeft size={18} aria-hidden />
         Quản lý địa điểm
       </Link>
-      <h1 className="mt-2 text-3xl wrap-anywhere">{children}</h1>
+      <h1 className="mt-2 text-2xl wrap-anywhere">{children}</h1>
     </div>
   );
 }

@@ -8,9 +8,6 @@ export interface Totals {
   cities: number;
   users: number;
   trips: number;
-  /** Trong 7 ngày gần đây */
-  newUsers: number;
-  newTrips: number;
 }
 
 export interface LatestTrip {
@@ -44,9 +41,7 @@ export class DashboardService {
       `SELECT (SELECT count(*)::int FROM places) AS places,
               (SELECT count(DISTINCT city_id)::int FROM places) AS cities,
               (SELECT count(*)::int FROM users) AS users,
-              (SELECT count(*)::int FROM trips) AS trips,
-              (SELECT count(*)::int FROM users WHERE created_at > now() - interval '7 days') AS "newUsers",
-              (SELECT count(*)::int FROM trips WHERE created_at > now() - interval '7 days') AS "newTrips"`,
+              (SELECT count(*)::int FROM trips) AS trips`,
     );
     return rows[0]!;
   }

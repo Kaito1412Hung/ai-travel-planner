@@ -73,9 +73,6 @@ export interface DashboardData {
     cities: number;
     users: number;
     trips: number;
-    /** Trong 7 ngày gần đây */
-    newUsers: number;
-    newTrips: number;
   };
   latestUsers: Account[];
   latestTrips: (Pick<

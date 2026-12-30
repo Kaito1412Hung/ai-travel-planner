@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminHeading } from "@/components/admin/AdminHeading";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { UserTable } from "@/components/admin/UserTable";
 import { getCurrentUser, getUsers } from "@/lib/session";
@@ -18,7 +19,10 @@ async function Users() {
   const [me, users] = await Promise.all([getCurrentUser(), getUsers()]);
   return (
     <>
-      <h1 className="pt-10 text-3xl">Quản lý tài khoản</h1>
+      <AdminHeading
+        title="Quản lý tài khoản"
+        note="Xem ai mới đăng ký, cho hoặc gỡ quyền admin"
+      />
       <UserTable users={users} myId={me?.id ?? 0} />
     </>
   );

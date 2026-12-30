@@ -1,7 +1,14 @@
 import Link from "next/link";
 
 /** Logo: ghim bản đồ có chữ H, nét ngang của chữ H cong như nhịp cầu. Nằm trên thanh menu trong suốt thì thành màu trắng */
-export function Logo({ href = "/" }: { href?: string }) {
+export function Logo({
+  href = "/",
+  note,
+}: {
+  href?: string;
+  /** Dòng chữ nhỏ dưới tên */
+  note?: string;
+}) {
   return (
     <Link
       href={href}
@@ -24,6 +31,11 @@ export function Logo({ href = "/" }: { href?: string }) {
         <span className="text-brand group-data-clear/header:text-white">
           -Booking
         </span>
+        {note && (
+          <span className="block font-sans text-xs leading-tight font-normal tracking-normal opacity-80">
+            {note}
+          </span>
+        )}
       </span>
     </Link>
   );

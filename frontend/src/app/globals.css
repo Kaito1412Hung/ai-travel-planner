@@ -13,6 +13,9 @@
   --color-body: #4d5e5f;
   --color-line: #d5dfde;
   --color-danger: #b03024;
+  /* Chỉ dùng cho icon ở trang Tổng quan của admin */
+  --color-sky: #2f6fd0;
+  --color-violet: #7a55c7;
 }
 
 @theme inline {
@@ -56,4 +59,21 @@
 /* Khung nội dung: canh giữa, chừa lề hai bên */
 @utility container-page {
   @apply mx-auto w-full max-w-300 px-4.5 md:px-8;
+}
+
+/* Khu quản trị: chữ thường 14px (trang khách 16px), khoảng cách còn 7/8, bo góc nhỏ hơn. Đổi biến của Tailwind nên mọi thứ bên trong tự nhỏ theo */
+@utility compact {
+  --spacing: 0.21875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.8rem;
+  @apply text-base leading-relaxed;
+  & :is(input, textarea, [role="combobox"]) {
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+  }
 }

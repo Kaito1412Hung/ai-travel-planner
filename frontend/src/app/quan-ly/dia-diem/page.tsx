@@ -1,7 +1,9 @@
 import { CircleCheck, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminHeading } from "@/components/admin/AdminHeading";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { Pager } from "@/components/admin/Pager";
 import { PlaceFilters } from "@/components/admin/PlaceFilters";
 import { PlaceTable } from "@/components/admin/PlaceTable";
 import { filterQuery } from "@/components/explore/filter-href";
@@ -45,13 +47,16 @@ async function Places({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-10">
-        <h1 className="text-3xl">Quản lý địa điểm</h1>
+      <AdminHeading
+        title="Quản lý địa điểm"
+        count={places.length}
+        note="Thêm, sửa, xoá những chỗ khách thấy trên web"
+      >
         <Link href="/quan-ly/them-dia-diem" className="btn-accent gap-2">
           <Plus size={20} aria-hidden />
           Thêm địa điểm
         </Link>
-      </div>
+      </AdminHeading>
       {added && (
         <p
           role="status"
@@ -73,54 +78,23 @@ async function Places({ searchParams }: { searchParams: SearchParams }) {
         filter={filter}
         cities={sortByName(cities)}
       />
-      <p className="mt-5 mb-2.5">{places.length} địa điểm</p>
       {/* Sang trang khác hoặc đổi bộ lọc thì câu "Đã xoá..." cũng mất theo */}
       <PlaceTable
         key={`${query}&${params.trang}`}
         places={places.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+        footer={
+          <Pager
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={places.length}
+            hrefOf={(to) => {
+              const target = new URLSearchParams(query);
+              target.set("trang", String(to));
+              return `/quan-ly/dia-diem?${target}`;
+            }}
+          />
+        }
       />
-      {pages > 1 && (
-        <nav
-          aria-label="Chuyển trang"
-          className="mt-5 flex items-center justify-center gap-5"
-        >
-          <PageLink query={query} page={page - 1} pages={pages}>
-            Trang trước
-          </PageLink>
-          <span>
-            Trang {page} / {pages}
-          </span>
-          <PageLink query={query} page={page + 1} pages={pages}>
-            Trang sau
-          </PageLink>
-        </nav>
-      )}
     </>
-  );
-}
-
-/** Hết trang thì chỉ còn chữ mờ, không bấm được */
-function PageLink({
-  query,
-  page,
-  pages,
-  children,
-}: {
-  query: URLSearchParams;
-  page: number;
-  pages: number;
-  children: string;
-}) {
-  if (page < 1 || page > pages)
-    return <span className="font-semibold opacity-40">{children}</span>;
-  const params = new URLSearchParams(query);
-  params.set("trang", String(page));
-  return (
-    <Link
-      href={`/quan-ly/dia-diem?${params}`}
-      className="font-semibold text-brand underline-offset-4 hover:underline"
-    >
-      {children}
-    </Link>
   );
 }

@@ -42,17 +42,14 @@ describe('Dashboard của admin /api/admin/dashboard', () => {
   test('đếm đúng, chưa có chuyến nào thì danh sách rỗng', async () => {
     const { status, body } = await read();
     expect(status).toBe(200);
-    expect(body.totals).toEqual({ places: 177, cities: 63, users: 2, trips: 0, newUsers: 2, newTrips: 0 });
+    expect(body.totals).toEqual({
+      places: 177,
+      cities: 63,
+      users: 2,
+      trips: 0,
+    });
     expect(body.latestUsers.map(({ name }: { name: string }) => name)).toEqual(['Lan', 'Sếp']);
     expect(body.latestTrips).toEqual([]);
-  });
-
-  test('chỉ tính là mới khi trong 7 ngày gần đây', async () => {
-    await addTrip('da-nang');
-    await addTrip('da-lat');
-    await db.query(`UPDATE users SET created_at = now() - interval '8 days' WHERE email = 'lan@test.local'`);
-    await db.query(`UPDATE trips SET created_at = now() - interval '8 days' WHERE id = (SELECT min(id) FROM trips)`);
-    expect((await read()).body.totals).toMatchObject({ users: 2, newUsers: 1, trips: 2, newTrips: 1 });
   });
 
   test('5 chuyến mới nhất, không lộ tên chuyến, ghi chú, mật khẩu', async () => {
