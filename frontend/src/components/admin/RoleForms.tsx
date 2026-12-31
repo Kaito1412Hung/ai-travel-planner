@@ -1,13 +1,15 @@
 "use client";
 
 import { UserRoundCog } from "lucide-react";
-import { Choices } from "@/components/form/Choices";
 import { TextArea } from "@/components/form/TextArea";
 import { TextField } from "@/components/form/TextField";
 import { apiPatch } from "@/lib/api";
-import { isAdminRole, PERMISSIONS, type Role } from "@/lib/roles";
+import type { Permission } from "@/lib/permissions";
+import { isAdminRole, type Role } from "@/lib/roles";
 import { useApiForm } from "@/lib/use-api-form";
-import { DIALOG_BODY, DIALOG_FOOTER } from "./DialogFrame";
+import { DIALOG_BODY } from "./DialogFrame";
+import { FormFooter } from "./FormFooter";
+import { PermissionGroups } from "./PermissionGroups";
 import { RoleDialog } from "./RoleParts";
 
 interface RoleFormProps {
@@ -62,14 +64,19 @@ export function RoleEdit({ role, onClose, onSaved }: RoleFormProps) {
             error={form.errors.note}
           />
         </div>
-        <Footer form={form} onClose={onClose} />
+        <FormFooter form={form} onClose={onClose} />
       </form>
     </RoleDialog>
   );
 }
 
-/** Hộp Gán quyền: bấm chọn các quyền. Quản trị viên luôn đủ quyền nên chỉ để xem */
-export function RolePermissions({ role, onClose, onSaved }: RoleFormProps) {
+/** Hộp Gán quyền: bấm chọn các quyền, chia theo nhóm. Quản trị viên luôn đủ quyền nên chỉ để xem */
+export function RolePermissions({
+  role,
+  permissions,
+  onClose,
+  onSaved,
+}: RoleFormProps & { permissions: Permission[] }) {
   const locked = isAdminRole(role);
   const form = useApiForm(async (_, element) => {
     const saved = await save(role, {
@@ -79,7 +86,7 @@ export function RolePermissions({ role, onClose, onSaved }: RoleFormProps) {
     return "";
   });
   return (
-    <RoleDialog title="Gán quyền" role={role} onClose={onClose}>
+    <RoleDialog title="Gán quyền" wide role={role} onClose={onClose}>
       <form
         onSubmit={form.onSubmit}
         onChange={form.onChange}
@@ -87,48 +94,19 @@ export function RolePermissions({ role, onClose, onSaved }: RoleFormProps) {
         className="flex min-h-0 flex-col"
       >
         <div className={DIALOG_BODY}>
-          <Choices
-            name="permissions"
-            label="Quyền được gán"
-            hint={locked ? "Quản trị viên luôn có đủ quyền" : undefined}
-            choices={PERMISSIONS}
+          <PermissionGroups
+            permissions={permissions}
             selected={role.permissions}
-            many
-            mark
-            disabled={locked}
-            className="grid-cols-2"
-            error={form.errors.permissions}
+            locked={locked}
           />
+          {form.errors.permissions && (
+            <p className="mt-3 text-sm text-danger">
+              {form.errors.permissions}
+            </p>
+          )}
         </div>
-        <Footer form={form} onClose={onClose} readOnly={locked} />
+        <FormFooter form={form} onClose={onClose} readOnly={locked} />
       </form>
     </RoleDialog>
-  );
-}
-
-/** Hai nút ở chân hộp. readOnly: không có gì để lưu */
-function Footer({
-  form,
-  onClose,
-  readOnly,
-}: {
-  form: ReturnType<typeof useApiForm>;
-  onClose: () => void;
-  readOnly?: boolean;
-}) {
-  return (
-    <div className={DIALOG_FOOTER}>
-      <p role="alert" className="mr-auto text-danger empty:hidden">
-        {form.message}
-      </p>
-      <button type="button" onClick={onClose} className="btn-outline">
-        {readOnly ? "Đóng" : "Hủy"}
-      </button>
-      {!readOnly && (
-        <button type="submit" disabled={form.pending} className="btn-primary">
-          {form.pending ? "Đang lưu…" : "Lưu thay đổi"}
-        </button>
-      )}
-    </div>
   );
 }

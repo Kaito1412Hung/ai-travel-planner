@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "./backend-url";
 import type { City } from "./places";
+import type { Permission } from "./permissions";
 import type { Role } from "./roles";
 import type { LatestTrip, Trip } from "./trips";
 
@@ -105,6 +106,13 @@ export async function getRoles(): Promise<Role[]> {
   const res = await fetchAsUser("admin/roles");
   if (!res.ok) throw new Error(`Không lấy được vai trò (${res.status})`);
   return (await res.json()).roles;
+}
+
+/** Các quyền gán được cho vai trò. Chỉ admin */
+export async function getPermissions(): Promise<Permission[]> {
+  const res = await fetchAsUser("admin/permissions");
+  if (!res.ok) throw new Error(`Không lấy được quyền (${res.status})`);
+  return (await res.json()).permissions;
 }
 
 /** Mọi điểm đến cho form địa điểm, kể cả nơi chưa có địa điểm nào. Chỉ admin */

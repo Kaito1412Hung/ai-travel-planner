@@ -9,20 +9,20 @@ const LOOKS = {
   user: { icon: UserRound, color: ICON_COLORS.sky },
 };
 
-/** Icon của vai trò, mỗi vai trò một màu */
-export function RoleIcon({ code, large }: { code: string; large?: boolean }) {
+/** Icon lớn ở đầu hộp, mỗi vai trò một màu */
+function RoleIcon({ code }: { code: string }) {
   const { icon: Icon, color } = LOOKS[code as keyof typeof LOOKS] ?? LOOKS.user;
   return (
     <span
-      className={`grid shrink-0 place-items-center text-white ${large ? "size-20 rounded-2xl" : "size-12 rounded-xl"} ${color}`}
+      className={`grid size-20 shrink-0 place-items-center rounded-2xl text-white ring-4 ring-white ${color}`}
     >
-      <Icon size={large ? 34 : 22} aria-hidden />
+      <Icon size={34} aria-hidden />
     </span>
   );
 }
 
-/** Mã vai trò viết hoa, chữ đều nhau cho dễ phân biệt với tên */
-export function RoleCode({ code }: { code: string }) {
+/** Mã vai trò, mã quyền: viết hoa, chữ đều nhau cho dễ phân biệt với tên */
+export function CodeTag({ code }: { code: string }) {
   return (
     <code className="rounded-lg border border-line bg-field px-2.5 py-1 font-mono text-sm font-semibold text-ink uppercase">
       {code}
@@ -56,11 +56,13 @@ export function PermissionCount({
 /** Hộp nổi về một vai trò: ở đầu có icon, tên và mã */
 export function RoleDialog({
   title,
+  wide,
   role,
   onClose,
   children,
 }: {
   title: string;
+  wide?: boolean;
   role: Role;
   onClose: () => void;
   children: React.ReactNode;
@@ -68,17 +70,16 @@ export function RoleDialog({
   return (
     <DialogFrame
       title={title}
+      wide={wide}
       onClose={onClose}
       head={
         <>
-          <span className="shrink-0 rounded-2xl ring-4 ring-white">
-            <RoleIcon code={role.code} large />
-          </span>
+          <RoleIcon code={role.code} />
           <p className="min-w-0 truncate pb-2 text-lg font-semibold text-ink">
             {role.name}
           </p>
           <span className="ml-auto shrink-0 pb-2">
-            <RoleCode code={role.code} />
+            <CodeTag code={role.code} />
           </span>
         </>
       }

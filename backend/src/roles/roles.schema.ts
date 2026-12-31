@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { cleanText } from '../common/clean-text.js';
-import { PERMISSIONS } from './role.types.js';
+import { permissionCodeSchema } from './permissions.schema.js';
 
 export const roleCodeSchema = z
   .string()
@@ -17,10 +17,9 @@ export const roleSchema = z
       .max(60, 'Tối đa 60 ký tự'),
     note: z.string('Mô tả chưa đúng').overwrite(cleanText).max(200, 'Tối đa 200 ký tự'),
     permissions: z
-      .array(z.enum(PERMISSIONS, 'Quyền này không có'), 'Quyền chưa đúng')
-      .max(PERMISSIONS.length, 'Quyền chưa đúng')
-      // Bỏ trùng và xếp theo một thứ tự cố định
-      .transform((chosen) => PERMISSIONS.filter((permission) => chosen.includes(permission))),
+      .array(permissionCodeSchema, 'Quyền chưa đúng')
+      .max(200, 'Quyền chưa đúng')
+      .transform((chosen) => [...new Set(chosen)]), // bỏ trùng
   })
   .partial();
 

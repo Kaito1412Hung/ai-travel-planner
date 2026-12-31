@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminHeading } from "@/components/admin/AdminHeading";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { RoleTable } from "@/components/admin/RoleTable";
-import { getRoles } from "@/lib/session";
+import { getPermissions, getRoles } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Vai trò" };
 
@@ -16,11 +16,14 @@ export default function RolesPage() {
 
 /** Tách riêng để chỉ chạy khi AdminPage đã cho vào */
 async function Roles() {
-  const roles = await getRoles();
+  const [roles, permissions] = await Promise.all([
+    getRoles(),
+    getPermissions(),
+  ]);
   return (
     <>
       <AdminHeading title="Vai trò" count={roles.length} />
-      <RoleTable roles={roles} />
+      <RoleTable roles={roles} permissions={permissions} />
     </>
   );
 }

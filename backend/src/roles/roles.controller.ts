@@ -25,7 +25,7 @@ export class RolesController {
   @ZodBody(roleSchema, {
     name: 'Nhân viên',
     note: 'Chăm nội dung và duyệt yêu cầu của khách',
-    permissions: ['places', 'approvals'],
+    permissions: ['places_view', 'places_edit', 'approvals'],
   })
   @ApiResponse({ status: 200, description: 'Đã sửa' })
   @ApiResponse({ status: 400, description: 'Trùng tên, quyền không có, hoặc sửa quyền của admin' })

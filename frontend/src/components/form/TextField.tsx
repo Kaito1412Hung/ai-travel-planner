@@ -1,8 +1,8 @@
 "use client";
 
 import { Eye, EyeOff, type LucideIcon, WandSparkles } from "lucide-react";
-import { type InputHTMLAttributes, useState } from "react";
-import { FIELD, Field, fieldBorder } from "./Field";
+import { type InputHTMLAttributes, type ReactNode, useState } from "react";
+import { FIELD, Field, fieldBorder, ICON_TILE, TILE_FIELD } from "./Field";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string;
@@ -11,6 +11,10 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   /** Icon đứng đầu ô */
   icon?: LucideIcon;
+  /** Màu của icon, có thì icon nằm trong ô vuông màu nhạt */
+  iconColor?: string;
+  /** Nút nhỏ nằm ở cuối ô */
+  end?: ReactNode;
   /** Có thì ô mật khẩu thêm nút Tạo giúp. Bấm xong mật khẩu hiện ra cho đọc */
   onGenerate?: () => void;
 }
@@ -22,6 +26,8 @@ export function TextField({
   hint,
   error,
   icon: Icon,
+  iconColor,
+  end,
   onGenerate,
   type = "text",
   ...input
@@ -31,8 +37,15 @@ export function TextField({
 
   return (
     <Field name={name} label={label} hint={hint} error={error}>
-      <div className="relative">
-        {Icon && (
+      <div className="group relative">
+        {Icon && iconColor && (
+          <span
+            className={`${ICON_TILE} top-1/2 -translate-y-1/2 ${iconColor}`}
+          >
+            <Icon size={17} aria-hidden />
+          </span>
+        )}
+        {Icon && !iconColor && (
           <Icon
             size={18}
             aria-hidden
@@ -45,9 +58,12 @@ export function TextField({
           type={isPassword && visible ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${name}-note` : undefined}
-          className={`${FIELD} ${fieldBorder(error)} ${isPassword ? (onGenerate ? "pr-40" : "pr-13") : ""} ${Icon ? "pl-12" : ""}`}
+          className={`${FIELD} ${fieldBorder(error)} ${isPassword ? (onGenerate ? "pr-40" : "pr-13") : ""} ${iconColor ? TILE_FIELD : Icon ? "pl-12" : ""} ${end ? "pr-38" : ""}`}
           {...input}
         />
+        {end && (
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">{end}</div>
+        )}
         {onGenerate && (
           <button
             type="button"

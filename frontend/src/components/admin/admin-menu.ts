@@ -1,5 +1,6 @@
 import {
   ClipboardCheck,
+  KeyRound,
   LayoutDashboard,
   LayoutList,
   type LucideIcon,
@@ -62,6 +63,12 @@ export const CATEGORIES: {
         label: "Vai trò",
         icon: UserRoundCog,
         color: "violet",
+      },
+      {
+        href: "/quan-ly/danh-muc/quyen",
+        label: "Quyền",
+        icon: KeyRound,
+        color: "accent",
       },
     ],
   },

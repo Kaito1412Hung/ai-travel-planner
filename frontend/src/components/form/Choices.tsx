@@ -26,9 +26,11 @@ const TONES = {
 export function Choices({
   name,
   label,
+  hideLabel,
   hint,
   choices,
   selected,
+  onPick,
   many = false,
   disabled,
   mark = false,
@@ -37,13 +39,17 @@ export function Choices({
 }: {
   name: string;
   label: string;
+  /** Phía trên đã ghi tên rồi: giấu nhãn đi, máy đọc màn hình vẫn đọc được */
+  hideLabel?: boolean;
   hint?: string;
   choices: Choice[];
   selected: string[];
+  /** Nơi gọi tự giữ danh sách đang chọn. Không có thì ô tự nhớ, selected chỉ là lúc đầu */
+  onPick?: (value: string, on: boolean) => void;
   many?: boolean;
   /** Chỉ để xem, không bấm được và form không gửi ô này */
   disabled?: boolean;
-  /** Icon nằm trong ô vuông nhỏ, ô được chọn có dấu tích bên phải */
+  /** Ô được chọn có dấu tích bên phải, icon (nếu có) nằm trong ô vuông nhỏ */
   mark?: boolean;
   error?: string;
   /** Cách xếp các ô, ví dụ "grid-cols-4" */
@@ -51,20 +57,27 @@ export function Choices({
 }) {
   return (
     <fieldset disabled={disabled}>
-      <legend className="font-semibold text-ink">{label}</legend>
+      <legend className={hideLabel ? "sr-only" : "font-semibold text-ink"}>
+        {label}
+      </legend>
       {hint && <p className="mt-0.5 text-sm">{hint}</p>}
       <div className={`mt-2 grid gap-2.5 ${className}`}>
         {choices.map(
           ({ value, label: text, note, icon: Icon, tone = "brand" }) => (
             <label
               key={value}
-              className={`group flex cursor-pointer items-center gap-3 rounded-xl border border-line ${mark ? "p-2.5 pr-4" : "px-4 py-3"} text-ink transition-colors select-none hover:border-body/50 has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:hover:border-line has-focus-visible:ring-3 has-focus-visible:ring-brand/25 ${TONES[tone]}`}
+              className={`group flex cursor-pointer items-center gap-3 rounded-xl border border-line ${mark && Icon ? "p-2.5 pr-4" : "px-4 py-3"} text-ink transition-colors select-none hover:border-body/50 has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:hover:border-line has-focus-visible:ring-3 has-focus-visible:ring-brand/25 ${TONES[tone]}`}
             >
               <input
                 type={many ? "checkbox" : "radio"}
                 name={name}
                 value={value}
-                defaultChecked={selected.includes(value)}
+                {...(onPick
+                  ? {
+                      checked: selected.includes(value),
+                      onChange: (e) => onPick(value, e.target.checked),
+                    }
+                  : { defaultChecked: selected.includes(value) })}
                 className="sr-only"
               />
               {Icon && (

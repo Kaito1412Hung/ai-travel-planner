@@ -1,7 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DatabaseService } from '../src/database/database.service.js';
-import { PERMISSIONS } from '../src/roles/role.types.js';
 import { createApp } from './create-app.js';
 
 describe('Danh mục Vai trò /api/admin/roles', () => {
@@ -27,7 +26,7 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
     member = await register('lan@test.local');
   });
   // Trả lại vai trò Nhân viên như lúc đầu
-  afterEach(() => edit('staff', { name: 'Nhân viên', note: '', permissions: ['places'] }));
+  afterEach(() => edit('staff', { name: 'Nhân viên', note: '', permissions: ['places_view'] }));
   afterAll(async () => {
     await db.query('DELETE FROM users');
     await app.close();
@@ -46,7 +45,7 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
       ['staff', 'Nhân viên'],
       ['user', 'Khách hàng'],
     ]);
-    expect(roles[0].permissions).toEqual(PERMISSIONS);
+    expect(roles[0].permissions).toHaveLength(17);
     expect(roles[2].permissions).toEqual(['trips']);
   });
 
@@ -59,8 +58,8 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
   });
 
   test('gán quyền: bỏ trùng, xếp đúng thứ tự, bỏ hết cũng được', async () => {
-    const res = await edit('staff', { permissions: ['trips', 'places', 'trips'] });
-    expect(res.body.role.permissions).toEqual(['places', 'trips']);
+    const res = await edit('staff', { permissions: ['trips', 'places_delete', 'places_view', 'trips'] });
+    expect(res.body.role.permissions).toEqual(['places_view', 'places_delete', 'trips']);
     expect((await edit('staff', { permissions: [] })).body.role.permissions).toEqual([]);
   });
 

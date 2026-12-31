@@ -3,16 +3,23 @@
 import { CircleCheck, Eye, KeyRound, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { Permission } from "@/lib/permissions";
 import type { Role } from "@/lib/roles";
 import { RoleDetail } from "./RoleDetail";
 import { RoleEdit, RolePermissions } from "./RoleForms";
-import { PermissionCount, RoleCode, RoleIcon } from "./RoleParts";
+import { CodeTag, PermissionCount } from "./RoleParts";
 import { RowMenu } from "./RowMenu";
 
 type Kind = "view" | "edit" | "assign";
 
 /** Bảng vai trò, nút ba chấm có Xem chi tiết, Sửa, Gán quyền */
-export function RoleTable({ roles }: { roles: Role[] }) {
+export function RoleTable({
+  roles,
+  permissions,
+}: {
+  roles: Role[];
+  permissions: Permission[];
+}) {
   const router = useRouter();
   const [opened, setOpened] = useState<{ kind: Kind; role: Role } | null>(null);
   const [done, setDone] = useState("");
@@ -60,24 +67,21 @@ export function RoleTable({ roles }: { roles: Role[] }) {
                 key={role.code}
                 className="border-t border-line transition-colors hover:bg-field/60"
               >
-                <td className="px-5 py-4">
-                  <div className="flex items-center gap-3.5">
-                    <RoleIcon code={role.code} />
-                    <span className="text-lg font-medium whitespace-nowrap text-ink">
-                      {role.name}
-                    </span>
-                  </div>
+                <td className="px-5 py-3">
+                  <span className="text-lg font-medium whitespace-nowrap text-ink">
+                    {role.name}
+                  </span>
                 </td>
-                <td className="px-5 py-4">
-                  <RoleCode code={role.code} />
+                <td className="px-5 py-3">
+                  <CodeTag code={role.code} />
                 </td>
-                <td className="px-5 py-4">
+                <td className="px-5 py-3">
                   <PermissionCount
                     role={role}
                     onClick={() => open("view", role)}
                   />
                 </td>
-                <td className="px-5 py-4">
+                <td className="px-5 py-3">
                   <RowMenu
                     id={`viec-${role.code}`}
                     label={`Các việc với ${role.name}`}
@@ -105,6 +109,7 @@ export function RoleTable({ roles }: { roles: Role[] }) {
       {opened?.kind === "view" && (
         <RoleDetail
           role={opened.role}
+          permissions={permissions}
           onClose={close}
           onAssign={() => open("assign", opened.role)}
         />
@@ -113,7 +118,12 @@ export function RoleTable({ roles }: { roles: Role[] }) {
         <RoleEdit role={opened.role} onClose={close} onSaved={finish} />
       )}
       {opened?.kind === "assign" && (
-        <RolePermissions role={opened.role} onClose={close} onSaved={finish} />
+        <RolePermissions
+          role={opened.role}
+          permissions={permissions}
+          onClose={close}
+          onSaved={finish}
+        />
       )}
     </>
   );
