@@ -2,7 +2,8 @@ import { CalendarDays, Lock, LockOpen, Luggage, Pencil } from "lucide-react";
 import { dateText } from "@/lib/date-text";
 import type { AccountWithTrips } from "@/lib/session";
 import { ICON_COLORS } from "./icon-colors";
-import { DIALOG_BODY, DIALOG_FOOTER, UserDialog } from "./UserDialog";
+import { DIALOG_BODY, DIALOG_FOOTER } from "./DialogFrame";
+import { UserDialog } from "./UserDialog";
 import { UserTrips } from "./UserTrips";
 
 /** Hộp Xem chi tiết. Số điện thoại, ngày sinh... là thông tin riêng tư nên backend không gửi cho admin */

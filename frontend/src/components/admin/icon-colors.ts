@@ -7,4 +7,13 @@ export const ICON_COLORS = {
   red: "bg-heart",
 };
 
+/** Cùng màu đó nhưng rất nhạt, làm nền cho cả ô chứa icon */
+export const ICON_TINTS: Record<keyof typeof ICON_COLORS, string> = {
+  brand: "bg-brand/8",
+  accent: "bg-accent/8",
+  sky: "bg-sky/8",
+  violet: "bg-violet/8",
+  red: "bg-heart/8",
+};
+
 export type IconColor = keyof typeof ICON_COLORS;

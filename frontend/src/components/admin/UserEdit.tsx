@@ -17,11 +17,12 @@ import { randomPassword } from "@/lib/password";
 import type { Account } from "@/lib/session";
 import { useApiForm } from "@/lib/use-api-form";
 import { PasswordStrength } from "./PasswordStrength";
-import { DIALOG_BODY, DIALOG_FOOTER, UserDialog } from "./UserDialog";
+import { DIALOG_BODY, DIALOG_FOOTER } from "./DialogFrame";
+import { UserDialog } from "./UserDialog";
 
 const ROLES = [
-  { value: "user", label: "Người dùng", icon: UserRound },
-  { value: "admin", label: "Admin", icon: ShieldCheck },
+  { value: "user", label: "Khách hàng", icon: UserRound },
+  { value: "admin", label: "Quản trị viên", icon: ShieldCheck },
 ];
 const STATUSES = [
   {

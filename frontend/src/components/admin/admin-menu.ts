@@ -5,8 +5,11 @@ import {
   type LucideIcon,
   MapPinPlus,
   MapPinned,
+  ShieldCheck,
+  UserRoundCog,
   UsersRound,
 } from "lucide-react";
+import type { IconColor } from "./icon-colors";
 
 export type AdminLink = { href: string; label: string; icon: LucideIcon };
 
@@ -16,8 +19,8 @@ const HOME = "/quan-ly";
 export const LINKS: AdminLink[] = [
   { href: HOME, label: "Tổng quan", icon: LayoutDashboard },
   {
-    href: "/quan-ly/duyet-dat-cho",
-    label: "Duyệt đặt chỗ",
+    href: "/quan-ly/phe-duyet",
+    label: "Phê duyệt",
     icon: ClipboardCheck,
   },
 ];
@@ -38,8 +41,28 @@ export const GROUPS: { label: string; pages: AdminLink[] }[] = [
   {
     label: "Cài đặt",
     pages: [
-      { href: "/quan-ly/tai-khoan", label: "Người dùng", icon: UsersRound },
       { href: "/quan-ly/danh-muc", label: "Danh mục", icon: LayoutList },
+      { href: "/quan-ly/tai-khoan", label: "Người dùng", icon: UsersRound },
+    ],
+  },
+];
+
+/** Các ô bên trong trang Danh mục, xếp theo nhóm */
+export const CATEGORIES: {
+  label: string;
+  icon: LucideIcon;
+  pages: (AdminLink & { color: IconColor })[];
+}[] = [
+  {
+    label: "Quản trị hệ thống",
+    icon: ShieldCheck,
+    pages: [
+      {
+        href: "/quan-ly/danh-muc/vai-tro",
+        label: "Vai trò",
+        icon: UserRoundCog,
+        color: "violet",
+      },
     ],
   },
 ];

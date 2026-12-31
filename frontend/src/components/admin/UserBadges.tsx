@@ -6,9 +6,9 @@ const BADGE =
 
 export function RoleBadge({ role }: Pick<Account, "role">) {
   return role === "admin" ? (
-    <span className={`${BADGE} bg-brand text-white`}>Admin</span>
+    <span className={`${BADGE} bg-brand text-white`}>Quản trị viên</span>
   ) : (
-    <span className={`${BADGE} bg-brand-soft text-ink`}>Người dùng</span>
+    <span className={`${BADGE} bg-brand-soft text-ink`}>Khách hàng</span>
   );
 }
 
