@@ -9,7 +9,6 @@ import {
   Plus,
   UserRound,
 } from "lucide-react";
-import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Choices } from "@/components/form/Choices";
 import { Field } from "@/components/form/Field";
@@ -47,7 +46,7 @@ const NOBODY: Account = {
   lockedAt: null,
 };
 
-/** Hộp Thêm người dùng, có user thì là hộp Sửa. isMe: vai trò, trạng thái của chính mình chỉ để xem, mật khẩu thì đổi ở Hồ sơ */
+/** Hộp Thêm người dùng, có user thì là hộp Sửa. isMe: vai trò, trạng thái của chính mình chỉ để xem */
 export function UserForm({
   user: editing,
   roles,
@@ -185,42 +184,27 @@ export function UserForm({
               error={errors.locked}
             />
           )}
-          {isMe ? (
-            <div>
-              <p className="font-semibold text-ink">Mật khẩu</p>
-              <p>
-                Mật khẩu của bạn thì đổi ở{" "}
-                <Link
-                  href="/ho-so/mat-khau"
-                  className="font-semibold text-brand underline-offset-4 hover:underline"
-                >
-                  trang Hồ sơ
-                </Link>
-              </p>
-            </div>
-          ) : (
-            <div>
-              <TextField
-                name="password"
-                type="password"
-                label={editing ? "Đặt lại mật khẩu" : "Mật khẩu"}
-                icon={KeyRound}
-                iconColor="bg-violet/10 text-violet"
-                placeholder={
-                  editing ? "Để trống nếu không đổi" : "Ít nhất 8 ký tự"
-                }
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                onGenerate={() => {
-                  setPassword(randomPassword());
-                  form.clearErrors("password");
-                }}
-                error={errors.password}
-              />
-              {password && <PasswordStrength password={password} />}
-            </div>
-          )}
+          <div>
+            <TextField
+              name="password"
+              type="password"
+              label={editing ? "Đặt lại mật khẩu" : "Mật khẩu"}
+              icon={KeyRound}
+              iconColor="bg-violet/10 text-violet"
+              placeholder={
+                editing ? "Để trống nếu không đổi" : "Ít nhất 8 ký tự"
+              }
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              onGenerate={() => {
+                setPassword(randomPassword());
+                form.clearErrors("password");
+              }}
+              error={errors.password}
+            />
+            {password && <PasswordStrength password={password} />}
+          </div>
         </div>
         <div className={DIALOG_FOOTER}>
           <p role="alert" className="mr-auto text-danger empty:hidden">

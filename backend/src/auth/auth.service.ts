@@ -70,6 +70,13 @@ export class AuthService {
     return (await this.openSession(updated)).token;
   }
 
+  /** Vé mới theo token_version hiện tại, cho người vừa làm vé cũ của chính mình hết dùng được */
+  async renewToken(userId: number) {
+    const user = await this.users.findById(userId);
+    if (!user) throw new UnauthorizedException('Bạn cần đăng nhập');
+    return (await this.openSession(user)).token;
+  }
+
   /** Đăng xuất mọi thiết bị: tăng token_version thì mọi vé đã phát trước đó đều sai số */
   async logoutAll(userId: number) {
     await this.users.increaseTokenVersion(userId);

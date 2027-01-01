@@ -237,10 +237,25 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       expect(second.body.user.lockedAt).toBe(first.body.user.lockedAt);
     });
 
+    test('admin đổi mật khẩu của chính mình → máy này vẫn đăng nhập, máy khác bị đăng xuất', async () => {
+      const { admin, adminId, memberId } = await setup();
+      const { email } = (await get('/api/auth/me', admin)).body.user;
+      const res = await update(adminId, { password: 'matkhau-moi-2' }, admin);
+      expect(res.status).toBe(200);
+      expect((await get('/api/admin/users', admin)).status).toBe(401); // vé cũ, như ở máy khác
+      const renewed = cookieOf(res);
+      expect((await get('/api/admin/users', renewed)).status).toBe(200);
+      expect((await login(email, password)).status).toBe(401);
+      expect((await login(email, 'matkhau-moi-2')).status).toBe(200);
+
+      // Không đổi mật khẩu, hoặc đổi của người khác thì vé của mình giữ nguyên
+      expect(cookieOf(await update(adminId, { name: 'Sếp' }, renewed))).toBe('');
+      expect(cookieOf(await update(memberId, { password: 'matkhau-moi-3' }, renewed))).toBe('');
+    });
+
     test('tự khoá mình → 400, người thường → 403, khách → 401, sai dữ liệu → 400, không có → 404', async () => {
       const { admin, member, adminId, memberId } = await setup();
       expect((await setLocked(adminId, true, admin)).body.errors).toHaveProperty('locked');
-      expect((await update(adminId, { password: 'matkhau-moi-2' }, admin)).body.errors).toHaveProperty('password');
       expect((await setLocked(adminId, true, member)).status).toBe(403);
       expect((await setLocked(adminId, true)).status).toBe(401);
       expect((await setLocked(memberId, 'true', admin)).status).toBe(400);

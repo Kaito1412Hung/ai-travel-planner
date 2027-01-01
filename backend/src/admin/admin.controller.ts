@@ -1,5 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Patch, Post, Res } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { AUTH_COOKIE, setCookieOptions } from '../auth/auth.cookie.js';
+import { AuthService } from '../auth/auth.service.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { hashPassword } from '../auth/password.js';
 import { RequireRole } from '../auth/require-role.decorator.js';
@@ -19,6 +22,7 @@ import { DashboardService } from './dashboard.service.js';
 export class AdminController {
   constructor(
     private readonly users: UsersService,
+    private readonly auth: AuthService,
     private readonly dashboard: DashboardService,
   ) {}
 
@@ -56,7 +60,10 @@ export class AdminController {
   }
 
   @Patch('users/:id')
-  @ApiOperation({ summary: 'Sửa tài khoản: gửi ô nào thì sửa ô đó. Khoá hoặc đổi mật khẩu thì người đó bị đăng xuất' })
+  @ApiOperation({
+    summary:
+      'Sửa tài khoản: gửi ô nào thì sửa ô đó. Khoá hoặc đổi mật khẩu thì người đó bị đăng xuất, đổi của chính mình thì máy đang dùng vẫn ở lại',
+  })
   @ApiParam({ name: 'id', type: Number })
   @ZodBody(accountSchema, {
     name: 'Nguyễn Văn A',
@@ -75,13 +82,12 @@ export class AdminController {
     @Param('id', new ZodPipe(idSchema)) id: number,
     @Body(new ZodPipe(accountSchema)) { password, ...data }: AccountDto,
     @CurrentUser() me: User,
+    @Res({ passthrough: true }) res: Response,
   ) {
     if (id === me.id) {
       // Lỡ tay là không còn ai vào được trang quản lý
       if (data.role && data.role !== me.role) throw fieldError('role', 'Bạn không tự đổi quyền của mình được');
       if (data.locked) throw fieldError('locked', 'Bạn không tự khoá mình được');
-      // Trang Hồ sơ có hỏi mật khẩu cũ, để ai mượn máy đang đăng nhập cũng không đổi được
-      if (password) throw fieldError('password', 'Bạn đổi mật khẩu của mình ở trang Hồ sơ nhé');
     }
     const user = found(await this.users.findById(id));
     // Backend bật lên không thấy email này thì tạo lại một admin nữa (admin.seeder.ts)
@@ -89,7 +95,10 @@ export class AdminController {
       throw fieldError('email', 'Email này ghi trong file .env nên không đổi ở đây được');
     }
     const passwordHash = password && (await hashPassword(password));
-    return { user: found(await this.users.updateAccount(id, { ...data, passwordHash })) };
+    const updated = found(await this.users.updateAccount(id, { ...data, passwordHash }));
+    // Đổi mật khẩu của chính mình: vé cũ hết dùng được, cấp vé mới để máy này không bị đăng xuất
+    if (passwordHash && id === me.id) res.cookie(AUTH_COOKIE, await this.auth.renewToken(id), setCookieOptions);
+    return { user: updated };
   }
 }
 
