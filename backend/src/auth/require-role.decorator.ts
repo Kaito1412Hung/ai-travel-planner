@@ -32,7 +32,7 @@ export class RoleGuard implements CanActivate {
  * Chỉ cho đúng vai trò vào, VD @RequireRole('admin'). Dán lên 1 hàm hoặc cả controller.
  * Gộp sẵn 2 bảo vệ theo đúng thứ tự nên không lo quên: chưa đăng nhập → 401, sai vai trò → 403.
  */
-export function RequireRole(role: User['role']) {
+export function RequireRole(role: 'admin') {
   return applyDecorators(
     SetMetadata(ROLE_KEY, role),
     UseGuards(AuthGuard, RoleGuard),

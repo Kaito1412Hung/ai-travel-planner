@@ -1,14 +1,20 @@
 import { CircleCheck, Lock } from "lucide-react";
 import type { Account } from "@/lib/session";
 
-const BADGE =
-  "inline-block rounded-full px-3 py-1 text-base font-medium whitespace-nowrap";
+const ROLE_COLORS: Record<string, string> = {
+  admin: "bg-brand text-white",
+  staff: "bg-accent/10 text-accent",
+  user: "bg-sky/10 text-sky",
+};
 
-export function RoleBadge({ role }: Pick<Account, "role">) {
-  return role === "admin" ? (
-    <span className={`${BADGE} bg-brand text-white`}>Quản trị viên</span>
-  ) : (
-    <span className={`${BADGE} bg-brand-soft text-ink`}>Khách hàng</span>
+/** Mỗi vai trò có sẵn một màu, vai trò tự thêm dùng chung màu tím */
+export function RoleBadge({ role, name }: { role: string; name: string }) {
+  return (
+    <span
+      className={`inline-block rounded-full px-3 py-1 text-base font-medium wrap-anywhere ${ROLE_COLORS[role] ?? "bg-violet/10 text-violet"}`}
+    >
+      {name}
+    </span>
   );
 }
 

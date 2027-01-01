@@ -4,7 +4,9 @@ export interface Account {
   name: string;
   email: string;
   avatarUrl: string;
-  role: 'user' | 'admin';
+  /** Mã vai trò trong bảng roles */
+  role: string;
+  roleName: string;
   createdAt: Date;
   /** Bị khoá từ lúc nào, null là đang hoạt động */
   lockedAt: Date | null;

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { hashPassword } from '../auth/password.js';
@@ -9,7 +9,7 @@ import { ZodPipe } from '../common/zod.pipe.js';
 import { env } from '../config/env.js';
 import type { Account, User } from '../users/user.types.js';
 import { UsersService } from '../users/users.service.js';
-import { type AccountDto, accountSchema, idSchema } from './admin.schema.js';
+import { type AccountDto, accountSchema, idSchema, type NewAccountDto, newAccountSchema } from './admin.schema.js';
 import { DashboardService } from './dashboard.service.js';
 
 /** Dán @RequireRole ở đây = mọi API trong controller này chỉ admin vào được */
@@ -34,6 +34,18 @@ export class AdminController {
     return { users: await this.users.findLatestWithTrips(50) };
   }
 
+  @Post('users')
+  @ApiOperation({ summary: 'Thêm tài khoản, người đó đăng nhập được ngay bằng mật khẩu admin đặt' })
+  @ZodBody(newAccountSchema, { name: 'Nguyễn Văn A', email: 'a@example.com', password: 'matkhau123', role: 'user' })
+  @ApiResponse({ status: 201, description: 'Đã thêm' })
+  @ApiResponse({ status: 400, description: 'Có ô chưa đúng, email đã có người dùng, hoặc không có vai trò này' })
+  async addUser(@Body(new ZodPipe(newAccountSchema)) { password, ...data }: NewAccountDto) {
+    const user = await this.users.create({ ...data, passwordHash: await hashPassword(password) });
+    if (!user) throw fieldError('email', 'Email này đã có người dùng');
+    const { id, name, email, avatarUrl, role, roleName, createdAt, lockedAt } = user; // bỏ mật khẩu và thông tin riêng tư
+    return { user: { id, name, email, avatarUrl, role, roleName, createdAt, lockedAt } satisfies Account };
+  }
+
   @Get('users/:id/trips')
   @ApiOperation({ summary: '5 chuyến đi mới tạo của một người, không có tên chuyến và ghi chú' })
   @ApiParam({ name: 'id', type: Number })
@@ -54,7 +66,10 @@ export class AdminController {
     password: 'matkhau123',
   })
   @ApiResponse({ status: 200, description: 'Đã sửa, có hiệu lực ngay' })
-  @ApiResponse({ status: 400, description: 'Có ô chưa đúng, email đã có người dùng, hoặc tự khoá mình' })
+  @ApiResponse({
+    status: 400,
+    description: 'Có ô chưa đúng, email đã có người dùng, không có vai trò này, hoặc tự khoá mình',
+  })
   @ApiResponse({ status: 404, description: 'Không có tài khoản này' })
   async updateUser(
     @Param('id', new ZodPipe(idSchema)) id: number,

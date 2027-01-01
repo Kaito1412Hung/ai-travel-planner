@@ -1,41 +1,51 @@
 "use client";
 
-import { CircleCheck, Eye, Lock, LockOpen, Pencil } from "lucide-react";
+import { CircleCheck, Eye, Lock, LockOpen, Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { apiPatch } from "@/lib/api";
 import { dateText } from "@/lib/date-text";
+import type { Role } from "@/lib/roles";
 import type { AccountWithTrips } from "@/lib/session";
+import { AdminHeading } from "./AdminHeading";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { RowMenu } from "./RowMenu";
+import { RowName } from "./RowName";
 import { RoleBadge, StatusBadge } from "./UserBadges";
 import { UserDetail } from "./UserDetail";
-import { UserEdit } from "./UserEdit";
+import { UserForm } from "./UserForm";
 
-/** Bảng người dùng, nút ba chấm có Xem chi tiết, Sửa, Khoá. myId: chính mình thì không có Khoá */
+/** Trang Người dùng: nút Thêm người dùng, bảng, bấm tên là Xem chi tiết, nút ba chấm có Xem chi tiết, Sửa, Khoá. myId: chính mình thì không có Khoá */
 export function UserTable({
   users,
+  roles,
   myId,
 }: {
   users: AccountWithTrips[];
+  /** Danh mục Vai trò, để chọn trong hộp Thêm và Sửa */
+  roles: Role[];
   myId: number;
 }) {
   const router = useRouter();
   const lockDialog = useRef<HTMLDialogElement>(null);
-  const [opened, setOpened] = useState<{
-    kind: "view" | "edit";
-    user: AccountWithTrips;
-  } | null>(null);
+  const [viewed, setViewed] = useState<AccountWithTrips | null>(null);
+  const [form, setForm] = useState<{ user?: AccountWithTrips } | null>(null);
   const [target, setTarget] = useState<AccountWithTrips | null>(null); // người sắp bị khoá hoặc mở khoá
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const unlocking = Boolean(target?.lockedAt);
 
-  function open(kind: "view" | "edit", user: AccountWithTrips) {
+  function view(user: AccountWithTrips) {
     setDone("");
-    setOpened({ kind, user });
+    setViewed(user);
+  }
+
+  /** Không có user là thêm mới */
+  function openForm(user?: AccountWithTrips) {
+    setDone("");
+    setForm({ user });
   }
 
   function finish(message: string) {
@@ -66,6 +76,16 @@ export function UserTable({
 
   return (
     <>
+      <AdminHeading title="Quản lý người dùng">
+        <button
+          type="button"
+          onClick={() => openForm()}
+          className="btn-accent gap-2"
+        >
+          <Plus size={19} aria-hidden />
+          Thêm người dùng
+        </button>
+      </AdminHeading>
       <p
         role="status"
         className="mt-4 flex items-center gap-1.5 font-medium text-brand empty:hidden"
@@ -102,7 +122,9 @@ export function UserTable({
                     <Avatar name={user.name} url={user.avatarUrl} />
                     <div className="min-w-0 wrap-anywhere">
                       <p className="text-lg font-medium text-ink">
-                        {user.name}
+                        <RowName onClick={() => view(user)}>
+                          {user.name}
+                        </RowName>
                         {user.id === myId && " (bạn)"}
                       </p>
                       <p className="text-base">{user.email}</p>
@@ -110,7 +132,7 @@ export function UserTable({
                   </div>
                 </td>
                 <td className="px-5 py-3.5">
-                  <RoleBadge role={user.role} />
+                  <RoleBadge role={user.role} name={user.roleName} />
                 </td>
                 <td className="px-5 py-3.5">
                   <StatusBadge lockedAt={user.lockedAt} />
@@ -123,11 +145,11 @@ export function UserTable({
                     id={`viec-${user.id}`}
                     label={`Các việc với ${user.name}`}
                   >
-                    <button type="button" onClick={() => open("view", user)}>
+                    <button type="button" onClick={() => view(user)}>
                       <Eye size={19} aria-hidden />
                       Xem chi tiết
                     </button>
-                    <button type="button" onClick={() => open("edit", user)}>
+                    <button type="button" onClick={() => openForm(user)}>
                       <Pencil size={19} aria-hidden />
                       Sửa
                     </button>
@@ -153,26 +175,16 @@ export function UserTable({
         </table>
       </div>
 
-      {opened?.kind === "view" && (
-        <UserDetail
-          user={opened.user}
-          isMe={opened.user.id === myId}
-          onClose={() => setOpened(null)}
-          onEdit={() => open("edit", opened.user)}
-          onLock={() => {
-            setOpened(null);
-            askLock(opened.user);
-          }}
-        />
-      )}
-      {opened?.kind === "edit" && (
-        <UserEdit
-          user={opened.user}
-          isMe={opened.user.id === myId}
-          onClose={() => setOpened(null)}
-          onSaved={(name) => {
-            setOpened(null);
-            finish(`Đã lưu ${name}`);
+      {viewed && <UserDetail user={viewed} onClose={() => setViewed(null)} />}
+      {form && (
+        <UserForm
+          user={form.user}
+          roles={roles}
+          isMe={form.user?.id === myId}
+          onClose={() => setForm(null)}
+          onSaved={(message) => {
+            setForm(null);
+            finish(message);
           }}
         />
       )}

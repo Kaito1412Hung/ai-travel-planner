@@ -1,10 +1,11 @@
 "use client";
 
+import { Luggage } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { photoUrl } from "@/lib/places";
-import { type LatestTrip, today, tripDates } from "@/lib/trips";
+import { type LatestTrip, today, tripDates, tripLength } from "@/lib/trips";
 
 /** Backend trả về nhiều nhất từng này chuyến */
 const LIMIT = 5;
@@ -32,9 +33,12 @@ export function UserTrips({
 
   if (count === 0 || trips?.length === 0)
     return (
-      <p className="rounded-xl bg-field px-4 py-6 text-center">
-        Chưa tạo chuyến đi nào
-      </p>
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-field px-4 py-9">
+        <span className="grid size-14 place-items-center rounded-full bg-white text-accent shadow-sm">
+          <Luggage size={26} aria-hidden />
+        </span>
+        <p>Chưa tạo chuyến đi nào</p>
+      </div>
     );
   if (error)
     return (
@@ -43,44 +47,50 @@ export function UserTrips({
       </p>
     );
   return (
-    <ul className="space-y-2.5" aria-busy={!trips}>
+    <ul className="grid grid-cols-3 gap-3.5" aria-busy={!trips}>
       {trips
-        ? trips.map((trip) => <TripRow key={trip.id} trip={trip} />)
+        ? trips.map((trip) => <TripCard key={trip.id} trip={trip} />)
         : Array.from({ length: Math.min(count, LIMIT) }, (_, index) => (
             <li
               key={index}
-              className="h-14 rounded-xl bg-field motion-safe:animate-pulse"
+              className="h-50 rounded-2xl bg-field motion-safe:animate-pulse"
             />
           ))}
     </ul>
   );
 }
 
-function TripRow({
+/** Thẻ một chuyến: ảnh điểm đến ở trên, đi ngày nào, mấy người ở dưới */
+function TripCard({
   trip: { cityName, coverPhoto, startDate, endDate, people },
 }: {
   trip: LatestTrip;
 }) {
   return (
-    <li className="flex h-14 items-center gap-3.5">
-      <span className="relative h-full w-20 shrink-0 overflow-hidden rounded-xl bg-field">
+    <li className="overflow-hidden rounded-2xl border border-line">
+      <div className="relative h-28 bg-field">
         {coverPhoto && (
           <Image
             src={photoUrl(coverPhoto)}
             alt=""
             fill
-            sizes="80px"
+            sizes="260px"
             className="object-cover"
           />
         )}
-      </span>
-      <div className="min-w-0 grow">
-        <p className="truncate font-semibold text-ink">{cityName}</p>
+        <Stage startDate={startDate} endDate={endDate} />
+      </div>
+      <div className="px-4 py-3">
+        <p className="truncate text-lg leading-snug font-semibold text-ink">
+          {cityName}
+        </p>
+        <p className="mt-0.5 truncate text-sm">
+          {tripDates(startDate, endDate)}
+        </p>
         <p className="truncate text-sm">
-          {tripDates(startDate, endDate)} · {people} người
+          {tripLength(startDate, endDate)} · {people} người
         </p>
       </div>
-      <Stage startDate={startDate} endDate={endDate} />
     </li>
   );
 }
@@ -93,13 +103,13 @@ function Stage({
   const now = today();
   const [text, color] =
     now < startDate
-      ? ["Sắp đi", "bg-brand-soft text-brand"]
+      ? ["Sắp đi", "text-brand"]
       : now > endDate
-        ? ["Đã đi", "bg-field text-body"]
-        : ["Đang đi", "bg-green/12 text-green"];
+        ? ["Đã đi", "text-body"]
+        : ["Đang đi", "text-green"];
   return (
     <span
-      className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${color}`}
+      className={`absolute top-2.5 left-2.5 rounded-full bg-white px-3 py-0.5 text-sm font-semibold shadow-sm ${color}`}
     >
       {text}
     </span>

@@ -74,6 +74,59 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       return { admin, member, adminId: await idOf(admin), memberId: await idOf(member) };
     };
 
+    const addUser = (data: object, cookie = '') =>
+      request(app.getHttpServer()).post('/api/admin/users').set('Cookie', cookie).send(data);
+
+    test('thêm người dùng → đăng nhập được ngay, không lộ mật khẩu, admin vẫn là mình', async () => {
+      const { admin, adminId } = await setup();
+      const res = await addUser({ name: ' Lan ', email: ' LAN@test.local ', password }, admin);
+      expect(res.status).toBe(201);
+      expect(res.body.user).toMatchObject({ name: 'Lan', email: 'lan@test.local', role: 'user', lockedAt: null });
+      expect(JSON.stringify(res.body)).not.toMatch(/password|tokenVersion|phone|\$2/i);
+      expect(res.headers['set-cookie']).toBeUndefined();
+      expect(await idOf(admin)).toBe(adminId);
+
+      const lan = await login('lan@test.local', password);
+      expect(lan.status).toBe(200);
+      expect((await get('/api/admin/users', cookieOf(lan))).status).toBe(403);
+    });
+
+    test('thêm một quản trị viên → vào được trang quản lý', async () => {
+      const { admin } = await setup();
+      expect((await addUser({ name: 'Lan', email: 'lan@test.local', password, role: 'admin' }, admin)).status).toBe(
+        201,
+      );
+      const lan = cookieOf(await login('lan@test.local', password));
+      expect((await get('/api/admin/users', lan)).status).toBe(200);
+    });
+
+    test('thêm một nhân viên → đúng vai trò, trang quản lý thì chưa vào được', async () => {
+      const { admin } = await setup();
+      const res = await addUser({ name: 'Lan', email: 'lan@test.local', password, role: 'staff' }, admin);
+      expect(res.status).toBe(201);
+      expect(res.body.user).toMatchObject({ role: 'staff', roleName: 'Nhân viên' });
+      const lan = cookieOf(await login('lan@test.local', password));
+      expect((await get('/api/admin/users', lan)).status).toBe(403);
+    });
+
+    test('thêm người dùng sai → báo đúng ô, không tạo gì; người thường → 403, khách → 401', async () => {
+      const { admin, member } = await setup();
+      const good = { name: 'Lan', email: 'lan@test.local', password };
+      const errorsOf = async (data: object) => {
+        const res = await addUser(data, admin);
+        expect(res.status).toBe(400);
+        return res.body.errors;
+      };
+      expect(Object.keys(await errorsOf({}))).toEqual(['name', 'email', 'password']);
+      expect(await errorsOf({ ...good, email: 'B@test.local' })).toEqual({ email: 'Email này đã có người dùng' });
+      expect(Object.keys(await errorsOf({ ...good, password: '1234567' }))).toEqual(['password']);
+      expect(Object.keys(await errorsOf({ ...good, role: 'boss' }))).toEqual(['role']);
+      expect(Object.keys(await errorsOf({ ...good, role: 'a b!' }))).toEqual(['role']);
+      expect((await addUser(good, member)).status).toBe(403);
+      expect((await addUser(good)).status).toBe(401);
+      expect((await get('/api/admin/users', admin)).body.users).toHaveLength(2);
+    });
+
     test('admin cho quyền → người kia vào được ngay, gỡ quyền → bị chặn ngay', async () => {
       const { admin, member, memberId } = await setup();
       const given = await setRole(memberId, 'admin', admin);
@@ -205,7 +258,7 @@ describe('Phân quyền, đăng xuất mọi thiết bị, chặn dò mật kh�
       const { users } = (await get('/api/admin/users', admin)).body;
       expect(users.map((user: { tripCount: number }) => user.tripCount)).toEqual([1, 0]);
       expect(Object.keys(users[0]).sort()).toEqual(
-        ['id', 'name', 'email', 'avatarUrl', 'role', 'createdAt', 'lockedAt', 'tripCount'].sort(),
+        ['id', 'name', 'email', 'avatarUrl', 'role', 'roleName', 'createdAt', 'lockedAt', 'tripCount'].sort(),
       );
     });
 

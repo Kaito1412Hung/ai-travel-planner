@@ -26,11 +26,9 @@ const TONES = {
 export function Choices({
   name,
   label,
-  hideLabel,
   hint,
   choices,
   selected,
-  onPick,
   many = false,
   disabled,
   mark = false,
@@ -39,13 +37,9 @@ export function Choices({
 }: {
   name: string;
   label: string;
-  /** Phía trên đã ghi tên rồi: giấu nhãn đi, máy đọc màn hình vẫn đọc được */
-  hideLabel?: boolean;
   hint?: string;
   choices: Choice[];
   selected: string[];
-  /** Nơi gọi tự giữ danh sách đang chọn. Không có thì ô tự nhớ, selected chỉ là lúc đầu */
-  onPick?: (value: string, on: boolean) => void;
   many?: boolean;
   /** Chỉ để xem, không bấm được và form không gửi ô này */
   disabled?: boolean;
@@ -57,9 +51,7 @@ export function Choices({
 }) {
   return (
     <fieldset disabled={disabled}>
-      <legend className={hideLabel ? "sr-only" : "font-semibold text-ink"}>
-        {label}
-      </legend>
+      <legend className="font-semibold text-ink">{label}</legend>
       {hint && <p className="mt-0.5 text-sm">{hint}</p>}
       <div className={`mt-2 grid gap-2.5 ${className}`}>
         {choices.map(
@@ -72,12 +64,7 @@ export function Choices({
                 type={many ? "checkbox" : "radio"}
                 name={name}
                 value={value}
-                {...(onPick
-                  ? {
-                      checked: selected.includes(value),
-                      onChange: (e) => onPick(value, e.target.checked),
-                    }
-                  : { defaultChecked: selected.includes(value) })}
+                defaultChecked={selected.includes(value)}
                 className="sr-only"
               />
               {Icon && (

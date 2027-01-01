@@ -2,28 +2,29 @@
 
 import {
   CircleCheck,
+  IdCard,
   KeyRound,
   Lock,
   Mail,
-  ShieldCheck,
+  Plus,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Choices } from "@/components/form/Choices";
+import { Field } from "@/components/form/Field";
+import { Select } from "@/components/form/Select";
 import { TextField } from "@/components/form/TextField";
-import { apiPatch } from "@/lib/api";
+import { apiPatch, apiPost } from "@/lib/api";
 import { randomPassword } from "@/lib/password";
+import type { Role } from "@/lib/roles";
 import type { Account } from "@/lib/session";
 import { useApiForm } from "@/lib/use-api-form";
 import { PasswordStrength } from "./PasswordStrength";
 import { DIALOG_BODY, DIALOG_FOOTER } from "./DialogFrame";
+import { PermissionCount } from "./RoleParts";
 import { UserDialog } from "./UserDialog";
 
-const ROLES = [
-  { value: "user", label: "Khách hàng", icon: UserRound },
-  { value: "admin", label: "Quản trị viên", icon: ShieldCheck },
-];
 const STATUSES = [
   {
     value: "active",
@@ -34,20 +35,45 @@ const STATUSES = [
   { value: "locked", label: "Khoá", icon: Lock, tone: "danger" as const },
 ];
 
-/** Hộp Sửa người dùng. isMe: vai trò, trạng thái của chính mình chỉ để xem, mật khẩu thì đổi ở Hồ sơ */
-export function UserEdit({
-  user,
-  isMe,
+/** Người chưa có tài khoản, để tấm vé ở hộp Thêm trống lúc đầu */
+const NOBODY: Account = {
+  id: 0,
+  name: "",
+  email: "",
+  avatarUrl: "",
+  role: "user",
+  roleName: "",
+  createdAt: "",
+  lockedAt: null,
+};
+
+/** Hộp Thêm người dùng, có user thì là hộp Sửa. isMe: vai trò, trạng thái của chính mình chỉ để xem, mật khẩu thì đổi ở Hồ sơ */
+export function UserForm({
+  user: editing,
+  roles,
+  isMe = false,
   onClose,
   onSaved,
 }: {
-  user: Account;
-  isMe: boolean;
+  user?: Account;
+  roles: Role[];
+  isMe?: boolean;
   onClose: () => void;
-  onSaved: (name: string) => void;
+  onSaved: (message: string) => void;
 }) {
+  const user = editing ?? NOBODY;
   // Ô nào không có trong form (undefined) thì không gửi, backend giữ nguyên
   const form = useApiForm(async ({ name, email, role, status, password }) => {
+    if (!editing) {
+      const added = await apiPost<{ user: Account }>("admin/users", {
+        name,
+        email,
+        role,
+        password,
+      });
+      onSaved(`Đã thêm ${added.user.name}`);
+      return "";
+    }
     const saved = await apiPatch<{ user: Account }>(`admin/users/${user.id}`, {
       name,
       email,
@@ -55,7 +81,7 @@ export function UserEdit({
       locked: status && status === "locked",
       password: password || undefined,
     });
-    onSaved(saved.user.name);
+    onSaved(`Đã lưu ${saved.user.name}`);
     return "";
   });
   const { errors } = form;
@@ -77,7 +103,7 @@ export function UserEdit({
       ...user,
       name: text("name") || user.name,
       email: text("email") || user.email,
-      role: isMe ? user.role : (text("role") as Account["role"]),
+      role: isMe ? user.role : text("role"),
       lockedAt:
         text("status") === "locked"
           ? (user.lockedAt ?? new Date().toISOString())
@@ -86,7 +112,11 @@ export function UserEdit({
   }
 
   return (
-    <UserDialog title="Sửa người dùng" user={preview} onClose={onClose}>
+    <UserDialog
+      title={editing ? "Sửa người dùng" : "Thêm người dùng"}
+      user={preview}
+      onClose={onClose}
+    >
       <form
         onSubmit={form.onSubmit}
         onChange={(event) => {
@@ -101,8 +131,10 @@ export function UserEdit({
             name="name"
             label="Họ tên"
             icon={UserRound}
+            iconColor="bg-accent/10 text-accent"
             maxLength={100}
             autoComplete="off"
+            placeholder="Nguyễn Văn A"
             defaultValue={user.name}
             error={errors.name}
           />
@@ -111,33 +143,48 @@ export function UserEdit({
             type="email"
             label="Email"
             icon={Mail}
+            iconColor="bg-sky/10 text-sky"
             maxLength={255}
             autoComplete="off"
+            placeholder="ten@email.com"
             defaultValue={user.email}
             error={errors.email}
           />
-          <Choices
-            name="role"
+          <Field
+            name="role-pick"
             label="Vai trò"
             hint={isMe ? "Bạn không tự đổi của mình được" : undefined}
-            choices={ROLES}
-            selected={[user.role]}
-            disabled={isMe}
-            mark
-            className="grid-cols-2"
             error={errors.role}
-          />
-          <Choices
-            name="status"
-            label="Trạng thái"
-            hint={isMe ? "Bạn không tự khoá mình được" : undefined}
-            choices={STATUSES}
-            selected={[user.lockedAt ? "locked" : "active"]}
-            disabled={isMe}
-            mark
-            className="grid-cols-2"
-            error={errors.locked}
-          />
+          >
+            <Select
+              id="role-pick"
+              name="role"
+              icon={IdCard}
+              iconColor="bg-brand/10 text-brand"
+              // Lấy từ danh mục Vai trò
+              options={roles.map((role) => ({
+                value: role.code,
+                label: role.name,
+                tag: <PermissionCount role={role} small />,
+              }))}
+              defaultValue={user.role}
+              disabled={isMe}
+              error={errors.role}
+            />
+          </Field>
+          {editing && (
+            <Choices
+              name="status"
+              label="Trạng thái"
+              hint={isMe ? "Bạn không tự khoá mình được" : undefined}
+              choices={STATUSES}
+              selected={[user.lockedAt ? "locked" : "active"]}
+              disabled={isMe}
+              mark
+              className="grid-cols-2"
+              error={errors.locked}
+            />
+          )}
           {isMe ? (
             <div>
               <p className="font-semibold text-ink">Mật khẩu</p>
@@ -156,9 +203,12 @@ export function UserEdit({
               <TextField
                 name="password"
                 type="password"
-                label="Đặt lại mật khẩu"
+                label={editing ? "Đặt lại mật khẩu" : "Mật khẩu"}
                 icon={KeyRound}
-                placeholder="Để trống nếu không đổi"
+                iconColor="bg-violet/10 text-violet"
+                placeholder={
+                  editing ? "Để trống nếu không đổi" : "Ít nhất 8 ký tự"
+                }
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -176,7 +226,7 @@ export function UserEdit({
           <p role="alert" className="mr-auto text-danger empty:hidden">
             {form.message}
           </p>
-          {changes > 0 && !form.message && (
+          {editing && changes > 0 && !form.message && (
             <p className="mr-auto flex items-center gap-2 font-medium text-ink">
               <span className="size-2 rounded-full bg-accent" />
               {changes} thay đổi chưa lưu
@@ -185,8 +235,17 @@ export function UserEdit({
           <button type="button" onClick={onClose} className="btn-outline">
             Hủy
           </button>
-          <button type="submit" disabled={form.pending} className="btn-primary">
-            {form.pending ? "Đang lưu…" : "Lưu thay đổi"}
+          <button
+            type="submit"
+            disabled={form.pending}
+            className="btn-primary gap-1.5"
+          >
+            {!editing && <Plus size={18} aria-hidden />}
+            {form.pending
+              ? "Đang lưu…"
+              : editing
+                ? "Lưu thay đổi"
+                : "Thêm người dùng"}
           </button>
         </div>
       </form>

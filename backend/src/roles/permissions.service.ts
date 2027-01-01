@@ -6,6 +6,11 @@ import { type Permission, PERMISSION_ORDER } from './role.types.js';
 
 const COLUMNS = 'code, name, note, group_name AS "group", builtin';
 
+/** Tên nhóm đã có thì dùng đúng chữ của nhóm đó: gõ "địa điểm" vẫn vào "Địa điểm", không thành hai nhóm */
+const sameGroup = (param: string) => `coalesce(
+  (SELECT p.group_name FROM permissions p WHERE lower(p.group_name) = lower(${param}) ORDER BY ${PERMISSION_ORDER} LIMIT 1),
+  ${param})`;
+
 /** Trùng tên hoặc trùng mã thì báo đúng ô đó, lỗi khác giữ nguyên */
 function explain(err: unknown) {
   const { constraint } = err as { constraint?: string };
@@ -24,11 +29,11 @@ export class PermissionsService {
     return rows;
   }
 
-  async create({ code, name, note }: NewPermissionDto) {
+  async create({ code, name, note, group }: NewPermissionDto) {
     try {
       const { rows } = await this.db.query<Permission>(
-        `INSERT INTO permissions (code, name, note) VALUES ($1, $2, $3) RETURNING ${COLUMNS}`,
-        [code, name, note],
+        `INSERT INTO permissions (code, name, note, group_name) VALUES ($1, $2, $3, ${sameGroup('$4::text')}) RETURNING ${COLUMNS}`,
+        [code, name, note, group],
       );
       return rows[0]!;
     } catch (err) {
@@ -37,12 +42,13 @@ export class PermissionsService {
   }
 
   /** Ô nào không gửi thì giữ nguyên. Không có quyền này thì trả null */
-  async update(code: string, { name, note }: PermissionDto) {
+  async update(code: string, { name, note, group }: PermissionDto) {
     try {
       const { rows } = await this.db.query<Permission>(
-        `UPDATE permissions SET name = coalesce($2, name), note = coalesce($3, note)
+        `UPDATE permissions SET name = coalesce($2, name), note = coalesce($3, note),
+           group_name = coalesce(${sameGroup('$4::text')}, group_name)
          WHERE code = $1 RETURNING ${COLUMNS}`,
-        [code, name ?? null, note ?? null],
+        [code, name ?? null, note ?? null, group ?? null],
       );
       return rows[0] ?? null;
     } catch (err) {

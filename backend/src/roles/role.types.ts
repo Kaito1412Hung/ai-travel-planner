@@ -1,10 +1,14 @@
 export interface Role {
-  /** Mã vai trò, trùng với users.role: admin, staff, user */
+  /** Mã vai trò: admin, staff, user, hoặc vai trò admin tự thêm */
   code: string;
   name: string;
   note: string;
   /** Mã các quyền được gán */
   permissions: string[];
+  /** Mấy người đang giữ vai trò này */
+  userCount: number;
+  /** Có sẵn của web nên không xoá được */
+  builtin: boolean;
 }
 
 export interface Permission {

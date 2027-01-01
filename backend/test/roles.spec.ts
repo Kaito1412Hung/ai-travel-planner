@@ -13,6 +13,9 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
   const list = (cookie = admin) => http().get('/api/admin/roles').set('Cookie', cookie);
   const edit = (code: string, body: object, cookie = admin) =>
     http().patch(`/api/admin/roles/${code}`).set('Cookie', cookie).send(body);
+  const add = (body: object, cookie = admin) => http().post('/api/admin/roles').set('Cookie', cookie).send(body);
+  const remove = (code: string, cookie = admin) => http().delete(`/api/admin/roles/${code}`).set('Cookie', cookie);
+  const WRITER = { code: 'writer', name: 'Cộng tác viên', note: 'Viết bài' };
   const register = async (email: string) => {
     const res = await http().post('/api/auth/register').send({ name: 'Thử', email, password: 'matkhau-thu-1' });
     return (res.headers['set-cookie'] as unknown as string[])[0]!.split(';')[0]!;
@@ -25,6 +28,7 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
     await db.query(`UPDATE users SET role = 'admin'`);
     member = await register('lan@test.local');
   });
+  afterEach(() => db.query('DELETE FROM roles WHERE NOT builtin'));
   // Trả lại vai trò Nhân viên như lúc đầu
   afterEach(() => edit('staff', { name: 'Nhân viên', note: '', permissions: ['places_view'] }));
   afterAll(async () => {
@@ -36,6 +40,8 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
     expect((await list('')).status).toBe(401);
     expect((await list(member)).status).toBe(403);
     expect((await edit('staff', { name: 'Hack' }, member)).status).toBe(403);
+    expect((await add(WRITER, member)).status).toBe(403);
+    expect((await remove('staff', member)).status).toBe(403);
   });
 
   test('có sẵn 3 vai trò, admin đủ mọi quyền', async () => {
@@ -45,7 +51,7 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
       ['staff', 'Nhân viên'],
       ['user', 'Khách hàng'],
     ]);
-    expect(roles[0].permissions).toHaveLength(17);
+    expect(roles[0].permissions).toHaveLength(20);
     expect(roles[2].permissions).toEqual(['trips']);
   });
 
@@ -72,6 +78,63 @@ describe('Danh mục Vai trò /api/admin/roles', () => {
     const res = await edit(code, body);
     expect(res.status).toBe(400);
     expect(res.body.errors).toHaveProperty(field);
+  });
+
+  test('thêm vai trò: nằm cuối bảng, chưa có quyền, gán quyền được', async () => {
+    const res = await add({ ...WRITER, code: ' Cong-Tac vien ' });
+    expect(res.status).toBe(201);
+    expect(res.body.role).toEqual({ ...WRITER, code: 'cong_tac_vien', permissions: [], userCount: 0, builtin: false });
+    expect((await list()).body.roles.at(-1).code).toBe('cong_tac_vien');
+    const assigned = await edit('cong_tac_vien', { permissions: ['places_view'] });
+    expect(assigned.body.role.permissions).toEqual(['places_view']);
+  });
+
+  test.each([
+    [{ code: '' }, 'code'],
+    [{ code: 'cộng_tác' }, 'code'],
+    [{ code: 'a'.repeat(31) }, 'code'],
+    [{ code: 'ADMIN' }, 'code'], // trùng mã
+    [{ name: ' ' }, 'name'],
+    [{ name: 'nhân viên' }, 'name'], // trùng tên, khác hoa thường
+    [{ note: 'a'.repeat(201) }, 'note'],
+  ])('thêm với %o → báo lỗi ô %s', async (change, field) => {
+    const res = await add({ ...WRITER, ...change });
+    expect(res.status).toBe(400);
+    expect(res.body.errors).toHaveProperty(field);
+  });
+
+  test('thêm vai trò kèm quyền: xếp đúng thứ tự, quyền không có thì báo lỗi', async () => {
+    const res = await add({ ...WRITER, permissions: ['trips', 'places_view', 'trips'] });
+    expect(res.body.role.permissions).toEqual(['places_view', 'trips']);
+    const wrong = await add({ ...WRITER, code: 'khac', name: 'Khác', permissions: ['la_hoac'] });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.errors).toHaveProperty('permissions');
+    expect((await list()).body.roles).toHaveLength(4);
+  });
+
+  test('xoá được vai trò tự thêm, vai trò có sẵn thì không', async () => {
+    await add(WRITER);
+    expect((await remove('writer')).status).toBe(200);
+    expect((await remove('writer')).status).toBe(404);
+    for (const code of ['admin', 'staff', 'user']) expect((await remove(code)).status).toBe(400);
+    expect((await list()).body.roles).toHaveLength(3);
+  });
+
+  test('gán vai trò tự thêm cho người dùng: đếm đúng, còn người giữ thì không xoá được', async () => {
+    await add(WRITER);
+    const { id } = (await http().get('/api/auth/me').set('Cookie', member)).body.user;
+    const give = (role: string) => http().patch(`/api/admin/users/${id}`).set('Cookie', admin).send({ role });
+    const given = await give('writer');
+    expect(given.status).toBe(200);
+    expect(given.body.user).toMatchObject({ role: 'writer', roleName: 'Cộng tác viên' });
+    expect((await list()).body.roles.at(-1)).toMatchObject({ code: 'writer', userCount: 1 });
+    expect((await list(member)).status).toBe(403); // chưa phải admin thì chưa vào được trang quản lý
+
+    const kept = await remove('writer');
+    expect(kept.status).toBe(400);
+    expect(kept.body.message).toContain('đang có người giữ');
+    expect((await give('user')).status).toBe(200);
+    expect((await remove('writer')).status).toBe(200);
   });
 
   test('quyền không có → 400, vai trò không có → 404', async () => {

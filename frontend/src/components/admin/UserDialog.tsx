@@ -1,43 +1,47 @@
+import { UserRoundPlus } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import type { Account } from "@/lib/session";
-import { DialogFrame } from "./DialogFrame";
-import { RoleBadge, StatusBadge } from "./UserBadges";
+import { DialogShell } from "./DialogFrame";
+import { type Fact, TicketHead } from "./TicketHead";
 
-/** Hộp nổi về một người dùng: ở đầu có ảnh đại diện, tên, vai trò, trạng thái */
+/** Hộp nổi về một người dùng: ở đầu là tấm vé có ảnh đại diện, tên, email và mã theo số thứ tự tài khoản */
 export function UserDialog({
   title,
+  width = "max-w-2xl",
   user,
+  facts,
   onClose,
   children,
 }: {
   title: string;
+  width?: string;
   user: Account;
+  /** Thông tin in thêm trên vé ở hộp Xem chi tiết. Khi đó tên, email cũng hiện đủ, không cắt bớt */
+  facts?: Fact[];
   onClose: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <DialogFrame
-      title={title}
-      onClose={onClose}
-      head={
-        <>
-          <span className="shrink-0 rounded-full ring-4 ring-white">
-            <Avatar name={user.name} url={user.avatarUrl} size="medium" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-lg leading-snug font-semibold text-ink">
-              {user.name}
-            </p>
-            <p className="truncate text-sm">{user.email}</p>
-          </div>
-          <div className="ml-auto flex shrink-0 gap-2 pb-1.5">
-            <RoleBadge role={user.role} />
-            <StatusBadge lockedAt={user.lockedAt} />
-          </div>
-        </>
-      }
-    >
+    <DialogShell title={title} width={width} onClose={onClose}>
+      <TicketHead
+        title={title}
+        // Hộp Thêm: chưa gõ tên thì chưa có chữ cái để hiện
+        icon={user.name ? undefined : UserRoundPlus}
+        picture={
+          user.name && (
+            <span className="shrink-0 rounded-full shadow-lg ring-6 shadow-brand/20 ring-brand/10">
+              <Avatar name={user.name} url={user.avatarUrl} size="medium" />
+            </span>
+          )
+        }
+        codeLabel="Mã người dùng"
+        name={user.name}
+        code={user.id ? `HB-${String(user.id).padStart(4, "0")}` : ""}
+        note={user.email}
+        facts={facts}
+        full={Boolean(facts)}
+      />
       {children}
-    </DialogFrame>
+    </DialogShell>
   );
 }

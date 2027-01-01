@@ -4,6 +4,7 @@ export const ICON_COLORS = {
   accent: "bg-accent",
   sky: "bg-sky",
   violet: "bg-violet",
+  green: "bg-green",
   red: "bg-heart",
 };
 
@@ -13,6 +14,7 @@ export const ICON_TINTS: Record<keyof typeof ICON_COLORS, string> = {
   accent: "bg-accent/8",
   sky: "bg-sky/8",
   violet: "bg-violet/8",
+  green: "bg-green/8",
   red: "bg-heart/8",
 };
 

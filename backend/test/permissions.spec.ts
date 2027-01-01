@@ -46,7 +46,7 @@ describe('Danh mục Quyền /api/admin/permissions', () => {
     expect((await remove('places_view', member)).status).toBe(403);
   });
 
-  test('có sẵn 17 quyền, mỗi việc một quyền, cùng nhóm thì nằm liền nhau', async () => {
+  test('có sẵn 20 quyền, mỗi việc một quyền, cùng nhóm thì nằm liền nhau', async () => {
     const { permissions } = (await list()).body;
     const groups: Record<string, string[]> = {};
     for (const { code, group } of permissions) (groups[group] ??= []).push(code);
@@ -54,8 +54,8 @@ describe('Danh mục Quyền /api/admin/permissions', () => {
       'Tổng quan': ['dashboard'],
       'Địa điểm': ['places_view', 'places_add', 'places_edit', 'places_delete'],
       'Phê duyệt': ['approvals'],
-      'Người dùng': ['users_view', 'users_edit', 'users_lock'],
-      'Vai trò': ['roles_view', 'roles_edit', 'roles_assign'],
+      'Người dùng': ['users_view', 'users_add', 'users_edit', 'users_lock'],
+      'Vai trò': ['roles_view', 'roles_add', 'roles_edit', 'roles_delete', 'roles_assign'],
       Quyền: ['permissions_view', 'permissions_add', 'permissions_edit', 'permissions_delete'],
       'Chuyến đi': ['trips'],
     });
@@ -85,6 +85,8 @@ describe('Danh mục Quyền /api/admin/permissions', () => {
     [{ name: ' ' }, 'name'],
     [{ name: 'phê duyệt' }, 'name'], // trùng tên, khác hoa thường
     [{ note: 'a'.repeat(201) }, 'note'],
+    [{ group: ' ' }, 'group'],
+    [{ group: 'a'.repeat(41) }, 'group'],
   ])('thêm với %o → báo lỗi ô %s', async (change, field) => {
     const res = await add({ ...POSTS, ...change });
     expect(res.status).toBe(400);
@@ -99,6 +101,14 @@ describe('Danh mục Quyền /api/admin/permissions', () => {
     expect((await edit('khong_co', { name: 'Lạ' })).status).toBe(404);
   });
 
+  test('nhóm: tạo nhóm mới, gõ khác hoa thường vẫn vào nhóm đã có, đổi được', async () => {
+    const group = async (res: Promise<request.Response>) => (await res).body.permission.group;
+    expect(await group(add({ ...POSTS, group: ' Nhân  viên ' }))).toBe('Nhân viên');
+    expect(await group(add({ ...POSTS, code: 'b', name: 'B', group: 'nhân viên' }))).toBe('Nhân viên');
+    expect(await group(edit('b', { group: 'ĐỊA ĐIỂM' }))).toBe('Địa điểm');
+    expect(await group(edit('b', { name: 'C' }))).toBe('Địa điểm');
+  });
+
   test('xoá quyền thì gỡ khỏi vai trò, quyền khác còn nguyên', async () => {
     await add(POSTS);
     await assign('staff', ['places_view', 'posts']);
@@ -109,6 +119,6 @@ describe('Danh mục Quyền /api/admin/permissions', () => {
 
   test('quyền có sẵn của web không xoá được', async () => {
     expect((await remove('places_view')).status).toBe(400);
-    expect((await list()).body.permissions).toHaveLength(17);
+    expect((await list()).body.permissions).toHaveLength(20);
   });
 });

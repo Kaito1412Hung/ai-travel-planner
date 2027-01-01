@@ -12,7 +12,7 @@ import {
 } from './permissions.schema.js';
 import { PermissionsService } from './permissions.service.js';
 
-const EXAMPLE = { name: 'Quản lý bài viết', note: 'Thêm, sửa, xoá bài viết' };
+const EXAMPLE = { name: 'Quản lý bài viết', group: 'Bài viết', note: 'Thêm, sửa, xoá bài viết' };
 
 /** Danh mục Quyền, chỉ admin */
 @ApiTags('Quản trị')
@@ -37,7 +37,7 @@ export class PermissionsController {
   }
 
   @Patch(':code')
-  @ApiOperation({ summary: 'Sửa tên hoặc mô tả. Gửi ô nào thì sửa ô đó, mã không đổi được' })
+  @ApiOperation({ summary: 'Sửa tên, nhóm hoặc mô tả. Gửi ô nào thì sửa ô đó, mã không đổi được' })
   @ApiParam({ name: 'code', example: 'posts' })
   @ZodBody(permissionSchema, EXAMPLE)
   @ApiResponse({ status: 200, description: 'Đã sửa' })

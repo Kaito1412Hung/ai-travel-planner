@@ -12,7 +12,9 @@ export interface Account {
   name: string;
   email: string;
   avatarUrl: string;
-  role: "user" | "admin";
+  /** Mã vai trò, xem lib/roles.ts */
+  role: string;
+  roleName: string;
   createdAt: string;
   /** Bị khoá từ lúc nào, null là đang hoạt động */
   lockedAt: string | null;

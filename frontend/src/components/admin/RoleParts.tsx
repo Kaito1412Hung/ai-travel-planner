@@ -1,25 +1,5 @@
-import { Headset, KeyRound, ShieldCheck, UserRound } from "lucide-react";
+import { Check, KeyRound, ShieldCheck, X } from "lucide-react";
 import { isAdminRole, type Role } from "@/lib/roles";
-import { DialogFrame } from "./DialogFrame";
-import { ICON_COLORS } from "./icon-colors";
-
-const LOOKS = {
-  admin: { icon: ShieldCheck, color: ICON_COLORS.violet },
-  staff: { icon: Headset, color: ICON_COLORS.accent },
-  user: { icon: UserRound, color: ICON_COLORS.sky },
-};
-
-/** Icon lớn ở đầu hộp, mỗi vai trò một màu */
-function RoleIcon({ code }: { code: string }) {
-  const { icon: Icon, color } = LOOKS[code as keyof typeof LOOKS] ?? LOOKS.user;
-  return (
-    <span
-      className={`grid size-20 shrink-0 place-items-center rounded-2xl text-white ring-4 ring-white ${color}`}
-    >
-      <Icon size={34} aria-hidden />
-    </span>
-  );
-}
 
 /** Mã vai trò, mã quyền: viết hoa, chữ đều nhau cho dễ phân biệt với tên */
 export function CodeTag({ code }: { code: string }) {
@@ -30,61 +10,45 @@ export function CodeTag({ code }: { code: string }) {
   );
 }
 
-/** Số quyền của vai trò, admin thì ghi "Toàn quyền". Bấm vào để xem là những quyền nào */
+/** Số quyền của vai trò, admin thì ghi "Toàn quyền". Chỉ để đọc, muốn xem là những quyền nào thì bấm tên vai trò */
 export function PermissionCount({
   role,
-  onClick,
+  small = false,
 }: {
   role: Role;
-  onClick: () => void;
+  /** Bản nhỏ, nằm trong ô chọn vai trò */
+  small?: boolean;
 }) {
   const full = isAdminRole(role);
   const Icon = full ? ShieldCheck : KeyRound;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Xem các quyền"
-      className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors ${full ? "bg-brand text-white hover:bg-brand-hover" : "bg-brand-soft text-ink hover:bg-line"}`}
+    <span
+      className={`inline-flex items-center gap-2 rounded-full border font-medium whitespace-nowrap ${small ? "px-2.5 py-0.5 text-sm" : "px-3.5 py-1.5"} ${full ? "border-brand bg-brand text-white" : small ? "border-line bg-white text-ink" : "border-brand-soft bg-brand-soft text-ink"}`}
     >
-      <Icon size={17} aria-hidden className={full ? "" : "text-accent"} />
+      <Icon
+        size={small ? 14 : 17}
+        aria-hidden
+        className={full ? "" : "text-accent"}
+      />
       {full ? "Toàn quyền" : `${role.permissions.length} quyền`}
-    </button>
+    </span>
   );
 }
 
-/** Hộp nổi về một vai trò: ở đầu có icon, tên và mã */
-export function RoleDialog({
-  title,
-  wide,
-  role,
-  onClose,
-  children,
-}: {
-  title: string;
-  wide?: boolean;
-  role: Role;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
+/** Một dòng trong hộp Xem chi tiết: có thì dấu tích xanh, không có thì dấu x */
+export function GivenItem({ name, given }: { name: string; given: boolean }) {
+  const Mark = given ? Check : X;
   return (
-    <DialogFrame
-      title={title}
-      wide={wide}
-      onClose={onClose}
-      head={
-        <>
-          <RoleIcon code={role.code} />
-          <p className="min-w-0 truncate pb-2 text-lg font-semibold text-ink">
-            {role.name}
-          </p>
-          <span className="ml-auto shrink-0 pb-2">
-            <CodeTag code={role.code} />
-          </span>
-        </>
-      }
+    <li
+      className={`flex items-center gap-3 rounded-xl border border-line px-4 py-3 font-medium ${given ? "text-ink" : "text-body/70"}`}
     >
-      {children}
-    </DialogFrame>
+      <span className="min-w-0 wrap-anywhere">{name}</span>
+      <Mark
+        size={18}
+        strokeWidth={2.5}
+        aria-label={given ? "Có" : "Không có"}
+        className={`ml-auto shrink-0 ${given ? "text-green" : ""}`}
+      />
+    </li>
   );
 }

@@ -26,7 +26,7 @@ describe('Bảng users', () => {
   });
 
   test('vai trò lạ → bị chặn', async () => {
-    await expect(insert('a@test.local', 'sep')).rejects.toThrow(/users_role_check/);
+    await expect(insert('a@test.local', 'sep')).rejects.toThrow(/users_role_fkey/);
   });
 
   test('chạy migration lần nữa → không làm gì, dữ liệu còn nguyên', async () => {

@@ -19,7 +19,8 @@ export function ConfirmDialog({
   danger?: boolean;
   pending: boolean;
   error: string;
-  onConfirm: () => void;
+  /** Không có nghĩa là không làm được, hộp chỉ để giải thích */
+  onConfirm?: () => void;
 }) {
   return (
     <dialog
@@ -40,16 +41,18 @@ export function ConfirmDialog({
           onClick={() => ref.current?.close()}
           className="btn-outline"
         >
-          Hủy
+          {onConfirm ? "Hủy" : "Đóng"}
         </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={pending}
-          className={danger ? "btn-danger" : "btn-primary"}
-        >
-          {pending ? "Đang làm…" : button}
-        </button>
+        {onConfirm && (
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={pending}
+            className={danger ? "btn-danger" : "btn-primary"}
+          >
+            {pending ? "Đang làm…" : button}
+          </button>
+        )}
       </div>
     </dialog>
   );

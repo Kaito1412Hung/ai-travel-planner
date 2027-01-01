@@ -1,6 +1,12 @@
-import { KeyRound, Plane } from "lucide-react";
+import { type LucideIcon, Plane } from "lucide-react";
 
 const STUB = "12rem"; // bề ngang cuống vé
+
+/** Màu ô icon trên vé: quyền màu cam, vai trò màu xanh ngọc */
+const TONES = {
+  accent: "from-accent to-accent-hover shadow-accent/30 ring-accent/10",
+  brand: "from-brand to-brand-hover shadow-brand/30 ring-brand/10",
+};
 
 /** Khoét hai nửa vòng tròn ở chỗ xé cuống vé, một ở mép trên, một ở mép dưới */
 const notch = (y: string) =>
@@ -10,12 +16,18 @@ const TICKET = {
   maskComposite: "intersect",
 };
 
+/** Một mục trên vé: chữ nhỏ ở trên, giá trị ở dưới */
+export interface Fact {
+  label: string;
+  value: React.ReactNode;
+}
+
 /** Thanh xám giữ chỗ khi chưa gõ gì */
 const Blank = ({ className }: { className: string }) => (
   <span className={`block rounded-full bg-line/70 ${className}`} />
 );
 
-/** Mã vạch trang trí, vạch dày mỏng theo mã quyền. Chưa có mã thì mờ đi */
+/** Mã vạch trang trí, vạch dày mỏng theo mã. Chưa có mã thì mờ đi */
 function Barcode({ code }: { code: string }) {
   const seed = code.toUpperCase() || "HUNG-BOOKING";
   return (
@@ -36,19 +48,35 @@ function Barcode({ code }: { code: string }) {
 }
 
 /**
- * Đầu hộp Thêm / Sửa quyền: tấm vé trên nền xanh, gõ tới đâu hiện lên vé tới đó.
- * Chỉ để nhìn, máy đọc màn hình bỏ qua vì đọc lại đúng những gì có trong form
+ * Đầu các hộp về quyền, vai trò, người dùng: tấm vé trên nền xanh, gõ tới đâu hiện lên vé tới đó.
+ * Trong form thì chỉ để nhìn, máy đọc màn hình bỏ qua vì đọc lại đúng những gì có trong form
  */
-export function PermissionPass({
+export function TicketHead({
   title,
+  icon: Icon,
+  tone = "brand",
+  picture,
+  codeLabel,
   name,
   code,
   note,
+  facts,
+  full = false,
 }: {
   title: string;
+  icon?: LucideIcon;
+  tone?: keyof typeof TONES;
+  /** Ảnh đại diện, thay cho ô icon */
+  picture?: React.ReactNode;
+  /** Chữ nhỏ trên cuống vé, ví dụ "Mã quyền" */
+  codeLabel: string;
   name: string;
   code: string;
   note: string;
+  /** Hàng thông tin ở nửa dưới tấm vé, dưới đường xé ngang. Chỉ có ở hộp Xem chi tiết */
+  facts?: Fact[];
+  /** Hộp Xem chi tiết: thông tin chỉ có trên vé nên hiện đủ, không cắt bớt */
+  full?: boolean;
 }) {
   return (
     <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-ink via-brand-hover to-brand px-7 pt-5 pb-7">
@@ -72,36 +100,59 @@ export function PermissionPass({
       />
       <h2 className="relative text-[1.375rem] text-white">{title}</h2>
       <div
-        aria-hidden
+        aria-hidden={!full}
         className="relative mt-6 drop-shadow-2xl motion-safe:transition motion-safe:delay-75 motion-safe:duration-500 motion-safe:ease-out motion-safe:starting:translate-y-8 motion-safe:starting:opacity-0"
       >
         <div className="flex min-h-36 rounded-2xl bg-white" style={TICKET}>
-          <div className="flex min-w-0 flex-1 items-center gap-5 p-6">
-            <span className="grid size-18 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-accent to-accent-hover text-white shadow-lg ring-6 shadow-accent/30 ring-accent/10">
-              <KeyRound size={30} />
-            </span>
-            <div className="min-w-0 flex-1">
-              {name ? (
-                <p className="line-clamp-2 font-heading text-xl leading-snug font-semibold wrap-anywhere text-ink">
-                  {name}
-                </p>
-              ) : (
-                <Blank className="h-4 w-44" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex grow items-center gap-5 p-6">
+              {picture}
+              {Icon && (
+                <span
+                  className={`grid size-18 shrink-0 place-items-center rounded-2xl bg-linear-to-br text-white shadow-lg ring-6 ${TONES[tone]}`}
+                >
+                  <Icon size={30} />
+                </span>
               )}
-              {note ? (
-                <p className="mt-1.5 line-clamp-2 leading-snug wrap-anywhere">
-                  {note}
-                </p>
-              ) : (
-                <Blank className="mt-3 h-2.5 w-56 max-w-full" />
-              )}
+              <div className="min-w-0 flex-1">
+                {name ? (
+                  <p
+                    className={`${full ? "" : "line-clamp-2"} font-heading text-xl leading-snug font-semibold wrap-anywhere text-ink`}
+                  >
+                    {name}
+                  </p>
+                ) : (
+                  <Blank className="h-4 w-44" />
+                )}
+                {note ? (
+                  <p
+                    className={`mt-1.5 ${full ? "" : "line-clamp-2"} leading-snug wrap-anywhere`}
+                  >
+                    {note}
+                  </p>
+                ) : (
+                  <Blank className="mt-3 h-2.5 w-56 max-w-full" />
+                )}
+              </div>
             </div>
+            {facts && (
+              <dl className="mx-6 flex gap-9 border-t-2 border-dashed border-line py-4">
+                {facts.map(({ label, value }) => (
+                  <div key={label} className="grow not-first:shrink-0">
+                    <dt className="text-sm">{label}</dt>
+                    <dd className="mt-1 flex min-h-8 items-center text-base font-semibold text-ink">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
           <div
             className="flex shrink-0 flex-col border-l-2 border-dashed border-line bg-brand-soft/60 p-5"
             style={{ width: STUB }}
           >
-            <p className="text-sm">Mã quyền</p>
+            <p className="text-sm">{codeLabel}</p>
             {code ? (
               <p className="mt-1 line-clamp-2 font-mono leading-snug font-bold break-all text-ink uppercase">
                 {code}

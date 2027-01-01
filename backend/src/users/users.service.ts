@@ -3,12 +3,21 @@ import { fieldError } from '../common/field-error.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Account, AccountWithTrips, User, UserWithSecrets } from './user.types.js';
 
-const ACCOUNT_COLUMNS = `id, name, email, avatar_url AS "avatarUrl", role, created_at AS "createdAt",
+const ACCOUNT_COLUMNS = `id, name, email, avatar_url AS "avatarUrl", role,
+  (SELECT r.name FROM roles r WHERE r.code = users.role) AS "roleName", created_at AS "createdAt",
   locked_at AS "lockedAt"`;
 // Lấy ngày sinh ra dạng chữ: để kiểu Date thì lệch múi giờ có thể thành hôm trước
 const USER_COLUMNS = `${ACCOUNT_COLUMNS}, phone, to_char(birthday, 'YYYY-MM-DD') AS birthday,
   gender, city, bio, interests, pace, budget, diet`;
 const COLUMNS = `${USER_COLUMNS}, password_hash AS "passwordHash", token_version AS "tokenVersion"`;
+
+/** Trùng email hoặc vai trò không có thì báo đúng ô đó, lỗi khác giữ nguyên */
+function explain(err: unknown) {
+  const { constraint } = err as { constraint?: string };
+  if (constraint === 'users_email_key') return fieldError('email', 'Email này đã có người dùng');
+  if (constraint === 'users_role_fkey') return fieldError('role', 'Vai trò này không còn nữa, vui lòng tải lại trang');
+  return err;
+}
 
 /** Mọi câu SQL về bảng users nằm ở đây */
 @Injectable()
@@ -61,8 +70,7 @@ export class UsersService {
       );
       return rows[0] ?? null;
     } catch (err) {
-      if ((err as { constraint?: string }).constraint !== 'users_email_key') throw err;
-      throw fieldError('email', 'Email này đã có người dùng');
+      throw explain(err);
     }
   }
 
@@ -125,11 +133,15 @@ export class UsersService {
 
   /** Trả null nếu email đã có. Để database quyết định nên 2 người đăng ký cùng lúc vẫn không bị trùng */
   async create(data: { name: string; email: string; passwordHash: string; role?: User['role'] }) {
-    const { rows } = await this.db.query<UserWithSecrets>(
-      `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (email) DO NOTHING RETURNING ${COLUMNS}`,
-      [data.name, data.email, data.passwordHash, data.role ?? 'user'],
-    );
-    return rows[0] ?? null;
+    try {
+      const { rows } = await this.db.query<UserWithSecrets>(
+        `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (email) DO NOTHING RETURNING ${COLUMNS}`,
+        [data.name, data.email, data.passwordHash, data.role ?? 'user'],
+      );
+      return rows[0] ?? null;
+    } catch (err) {
+      throw explain(err);
+    }
   }
 }

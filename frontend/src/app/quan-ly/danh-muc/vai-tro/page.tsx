@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AdminHeading } from "@/components/admin/AdminHeading";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { RoleTable } from "@/components/admin/RoleTable";
 import { getPermissions, getRoles } from "@/lib/session";
@@ -20,10 +19,5 @@ async function Roles() {
     getRoles(),
     getPermissions(),
   ]);
-  return (
-    <>
-      <AdminHeading title="Vai trò" count={roles.length} />
-      <RoleTable roles={roles} permissions={permissions} />
-    </>
-  );
+  return <RoleTable roles={roles} permissions={permissions} />;
 }
